@@ -2464,7 +2464,7 @@ function nucleusStage() {
 
 /* ---------- creative login: charge the nucleus ---------- */
 function loginGate() {
-  if (window.__KU) { store.set('user', { name: window.__KU.name }); }
+  if (window.__KU) { const _p = store.get('user', {}) || {}; store.set('user', Object.assign(_p, { name: window.__KU.name })); }
   const u0 = store.get('user', null);
   if (u0) { if (u0.age || u0.ageSkip) { greet(); return; } ageStep(greet); return; }
   const cv = h('canvas', { class: 'lg-cv' });
@@ -2737,7 +2737,8 @@ el.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',ev=>{if(ev.
 sb.auth.onAuthStateChange((ev,ses)=>{if(ev=='PASSWORD_RECOVERY'){A.mode='rec';X.rec=1;drawAuth();return}if(ev=='SIGNED_OUT'&&X.u){location.reload();return}if(ses&&ses.user&&!X.booting&&!X.rec)setTimeout(()=>boot(ses.user),0)});
 sb.auth.getSession().then(({data})=>{if(!data.session)drawAuth()});
 async function boot(u){if(X.booting)return;X.booting=true;X.u=u;
-let{data:p}=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();if(!p){await new Promise(r=>setTimeout(r,900));({data:p}=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle())}
+let _e=null,{data:p,error:_e1}=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();_e=_e1;for(let _i=0;!p&&_i<3;_i++){await new Promise(r=>setTimeout(r,900));const _r=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();p=_r.data;_e=_r.error}
+try{if(_e)localStorage.setItem('khotwa:debug:boot',JSON.stringify({code:_e.code,message:_e.message,details:_e.details}))}catch(_){}}
 X.p=p||{id:u.id,email:u.email,display_name:(u.email||'').split('@')[0],role:'user',plan:'none',credits:0,country:null};
 window.__KP='khotwa:'+u.id+':';window.__KU={name:X.p.display_name};
 const{data:st}=await sb.from('user_state').select('data').eq('user_id',u.id).maybeSingle();X.rem=(st&&st.data)||{};
