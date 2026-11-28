@@ -2709,6 +2709,7 @@ html:not([data-theme=pearl]) .tabs button.on{background:var(--glassb)!important;
 html:not([data-theme=pearl]) .book-art{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(210,225,255,.85))}
 /* شريط التابات السفلي على الموبايل يبقى زجاج غامق */
 @media(max-width:720px){
+  .tabs{top:auto!important}
   html:not([data-theme=pearl]) .tabs{background:color-mix(in srgb,var(--bg) 55%,transparent)!important;
     border:1px solid var(--glassb)!important;-webkit-backdrop-filter:blur(28px) saturate(1.9);backdrop-filter:blur(28px) saturate(1.9);
     box-shadow:0 14px 40px rgba(0,0,0,.5)!important}
