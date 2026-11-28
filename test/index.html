@@ -779,7 +779,21 @@ const dayKey = (d = new Date()) => d.getFullYear() + '-' + (d.getMonth() + 1) + 
 function addXp(n) {
   const today = dayKey(); const y = new Date(); y.setDate(y.getDate() - 1);
   if (pr.last !== today) { pr.streak = pr.last === dayKey(y) ? pr.streak + 1 : 1; pr.last = today; }
-  pr.xp += n; store.set('prog', pr); updateStats();
+  pr.xp += n; store.set('prog', pr); updateStats(); syncXp();
+}
+/* مزامنة النقاط مع الملف الشخصي (المتصدرين) — أفضل جهد، بدون تعطيل */
+function syncXp() {
+  try {
+    if (typeof sb === 'undefined' || !window.X || !X.p || !X.p.id) return;
+    clearTimeout(syncXp._t);
+    syncXp._t = setTimeout(() => {
+      sb.from('profiles').select('xp').eq('id', X.p.id).maybeSingle().then(({ data }) => {
+        const remote = (data && data.xp) || 0;
+        if (pr.xp > remote) sb.from('profiles').update({ xp: pr.xp }).eq('id', X.p.id).then(() => {});
+        else if (remote > pr.xp) { pr.xp = remote; store.set('prog', pr); updateStats(); }
+      });
+    }, 1200);
+  } catch (_) {}
 }
 function updateStats() {
   const s = document.getElementById('stStreak'), x = document.getElementById('stXp');
@@ -2741,6 +2755,7 @@ let _e=null,{data:p,error:_e1}=await sb.from('profiles').select('*').eq('id',u.i
 try{localStorage.removeItem('khotwa:debug:boot')}catch(_){}
 X.p=p||{id:u.id,email:u.email,display_name:(u.email||'').split('@')[0],role:'user',plan:'none',credits:0,country:null};
 window.__KP='khotwa:'+u.id+':';window.__KU={name:X.p.display_name};
+if(X.p&&typeof X.p.xp==='number'&&X.p.xp>pr.xp){pr.xp=X.p.xp;try{store.set('prog',pr);updateStats()}catch(_){}}
 const{data:st}=await sb.from('user_state').select('data').eq('user_id',u.id).maybeSingle();X.rem=(st&&st.data)||{};
 Object.keys(X.rem).forEach(k=>{try{localStorage.setItem(window.__KP+k,JSON.stringify(X.rem[k]))}catch(_){}});
 $('#auth').hidden=true;buildUI();window.__khotwaStart();route();orbInit()}
@@ -2749,7 +2764,7 @@ const isAdm=()=>X.p&&['admin','owner'].includes(X.p.role);
 function buildUI(){const top=document.querySelector('.top');const b=document.createElement('button');b.className='burger';b.setAttribute('aria-label','القائمة');b.innerHTML='<i></i><i></i><i></i>';b.onclick=()=>drw(1);top.prepend(b);
 $('#shade').onclick=()=>drw(0);addEventListener('hashchange',route);nav()}
 function drw(o){$('#drw').classList.toggle('on',!!o);$('#shade').classList.toggle('on',!!o)}
-function nav(){const h=location.hash||'#home',it=[['#home','🏠 الرئيسية'],['#playlists','🎬 الفيديوهات والكورسات'],['#path','📚 المكتبة والمستويات'],['#exam','📝 الاختبارات'],['#practice','⌨️ التدريب'],['#me','📈 تقدمي'],'—',['#courses','🌍 كورسات حسب بلدك'],['#refs','🪜 مراجع كل مستوى'],['#assistant','💧 المساعد الشخصي المتنقل'],['#plans','💎 الباقات والاشتراكات'],['#account','👤 حسابي']];if(isAdm())it.push(['#admin','🛠 لوحة الأدمن']);
+function nav(){const h=location.hash||'#home',it=[['#home','🏠 الرئيسية'],['#playlists','🎬 الفيديوهات والكورسات'],['#path','📚 المكتبة والمستويات'],['#exam','📝 الاختبارات'],['#practice','⌨️ التدريب'],['#me','📈 تقدمي'],['#leaderboard','🏆 المتصدرون'],'—',['#courses','🌍 كورسات حسب بلدك'],['#refs','🪜 مراجع كل مستوى'],['#assistant','💧 المساعد الشخصي المتنقل'],['#plans','💎 الباقات والاشتراكات'],['#account','👤 حسابي']];if(isAdm())it.push(['#admin','🛠 لوحة الأدمن']);
 $('#drw').innerHTML='<div class="who"><b>'+e(X.p&&X.p.display_name)+'</b><span class="mut">'+e(X.p&&X.p.email)+' · '+e(X.p&&X.p.plan=='none'?'مجاني':X.p&&X.p.plan)+'</span></div>'+it.map(i=>i=='—'?'<div class="hd">المنصة</div>':'<a data-h="'+i[0]+'" class="'+(h==i[0]?'on':'')+'">'+i[1]+'</a>').join('')+'<a data-h="out">🚪 تسجيل الخروج</a><div class="thm">'+['aurora','sunset','mint','pearl','espresso'].map(t=>'<button data-t="'+t+'" class="'+(document.documentElement.dataset.theme==t?'on':'')+'" aria-label="'+t+'"></button>').join('')+'</div>';
 $('#drw').querySelectorAll('a').forEach(a=>a.onclick=async()=>{drw(0);if(a.dataset.h=='out'){await sb.auth.signOut();location.reload();return}location.hash=a.dataset.h});
 $('#drw').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.t;try{localStorage.setItem('kh_theme',b.dataset.t)}catch(_){}ca=col();nav()})}
@@ -2776,6 +2791,13 @@ PG.refs=async x=>{x.innerHTML=hd('مراجع كل مستوى')+'<div class="gl">
 const draw=()=>{x.innerHTML=hd('مراجع كل مستوى')+'<p class="mut">اطلع السلم خطوة خطوة. خلّص مرجع المستوى وعلّم عليه، وبعدها اطلع للي بعده.</p>'+LV.map((l,i)=>{const R=all.filter(r=>r.level==l),pl=R.filter(r=>r.kind=='youtube_playlist'),ot=R.filter(r=>r.kind!='youtube_playlist');
 return '<div class="stair '+(dn[l]?'done':'')+'" data-n="'+(i+1)+'"><div class="gl"><h2>مستوى '+l+'</h2><p class="mut">بعد المستوى ده تقدر: '+e(CAN[l])+'</p>'+(ot.length?'<div class="grid3">'+ot.map(card).join('')+'</div>':'')+(pl.length?'<p class="mut" style="margin:10px 0 4px">'+pl.length+' قائمة تشغيل لهذا المستوى</p><div class="grid3">'+pl.slice(0,3).map(card).join('')+'</div>'+(pl.length>3?'<p><a class="lnk" href="#courses">كل قوائم '+l+'…</a></p>':''):'')+(R.length?'':'<p class="mut">هنضيف مراجع لهذا المستوى.</p>')+'<div style="display:flex;gap:8px;margin-top:10px"><a class="go" href="#path">ابدأ منهج '+l+'</a><button class="gbtn sm" data-d="'+l+'">'+(dn[l]?'↩︎ إلغاء التعليم':'✓ خلّصت المستوى')+'</button></div></div></div>'}).join('');
 x.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dn[b.dataset.d]=!dn[b.dataset.d];LS.s('x_done',dn);draw()})};draw()};
+PG.leaderboard=async x=>{x.innerHTML=hd('المتصدرون')+'<div class="gl">جاري التحميل…</div>';
+const{data,error}=await sb.rpc('leaderboard',{limit_n:50});
+if(error){x.innerHTML=hd('المتصدرون')+'<div class="gl err2">ميزة المتصدرين مش متفعّلة على السيرفر ده لسه. ('+e(error.message)+')</div>';return}
+const rows=data||[],me=X.u&&X.u.id,mine=rows.find(r=>r.id===me),medal=i=>i==0?'🥇':i==1?'🥈':i==2?'🥉':'#'+(i+1),con=k=>k&&CO[k]?CO[k]:'';
+x.innerHTML=hd('المتصدرون')
++'<div class="gl" style="margin-bottom:12px"><h3>🏆 نقاطك: '+pr.xp+'</h3><p class="mut">'+(mine?'ترتيبك رقم '+mine.rank+' بين '+rows.length+' متعلم.':'كمّل تدريب واختبارات عشان تدخل الترتيب.')+' النقاط بتتجمع من الاختبارات والتدريب والمراجعة، وتتحفظ في حسابك.</p></div>'
++'<div class="gl">'+(rows.length?rows.map((r,i)=>'<div class="urow">'+'<div><b style="min-width:46px;display:inline-block">'+medal(i)+'</b>'+(r.id===me?'<b>':'')+e(r.display_name||'متعلم')+(r.id===me?'</b> <span class="tg2">أنت</span>':'')+(con(r.country)?' <span class="mut">· '+e(con(r.country))+'</span>':'')+'</div><div class="r"><b>'+r.xp+'</b> <span class="mut">نقطة</span></div></div>').join(''):'<p class="mut">لسه مفيش نقاط متسجلة. كن أول واحد يدخل الترتيب!</p>')+'</div>'};
 PG.admin=async x=>{if(!isAdm()){location.hash='#home';return}x.innerHTML=hd('لوحة الأدمن')+'<div class="gl">جاري التحميل…</div>';
 const[{data:us},{data:cs}]=await Promise.all([sb.from('profiles').select('*').order('created_at'),sb.from('courses').select('*').order('created_at',{ascending:false})]),own=X.p.role=='owner';let msg='';
 const draw=()=>{const cn='<option value="">إنجليزي / كل الدول</option><option value="AR">شرح عربي (كل العرب)</option>'+Object.entries(CO).map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('');
