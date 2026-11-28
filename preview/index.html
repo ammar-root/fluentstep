@@ -676,10 +676,10 @@ select{appearance:none}
   transition:transform .3s var(--ease),border-color .3s}
 .cred:hover{transform:translateY(-2px);border-inline-start-color:var(--accent)}
 /* ================= age picker (big number + ruler) ================= */
-.ag{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;
+.ag{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;
   background:color-mix(in srgb,var(--bg) 72%,transparent);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.ag-card{width:min(430px,100%);border-radius:var(--r-md);padding:30px 24px;text-align:center;
+.ag-card{width:100%;max-width:430px;flex:none;border-radius:var(--r-md);padding:30px 24px;text-align:center;
   background:linear-gradient(170deg,var(--bg2),color-mix(in srgb,var(--bg2) 82%,#000));
   border:1px solid var(--brd2);box-shadow:0 30px 80px -20px rgba(0,0,0,.6);
   display:flex;flex-direction:column;gap:12px;align-items:center}
