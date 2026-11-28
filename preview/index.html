@@ -624,6 +624,22 @@ select{appearance:none}
   body::before,body::after,.orbit,.book-art span,.nx-hint{animation:none!important}
 }
 
+/* JS-injected layers */
+:root{--g1:var(--acc2)}
+#bg3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:-2;pointer-events:none;opacity:.85}
+@media(max-width:720px){#bg3d{display:none}}
+#orbw{position:fixed;z-index:80;left:0;top:0;width:58px;height:58px;pointer-events:none;will-change:transform}
+#orbw[hidden]{display:none}
+#orb{position:absolute;inset:0;border-radius:50%;pointer-events:auto;cursor:pointer;border:1px solid rgba(255,255,255,.5);background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),rgba(255,255,255,.25) 30%,transparent 46%),radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--accent) 65%,transparent),color-mix(in srgb,var(--g1) 55%,transparent) 70%,transparent);backdrop-filter:blur(8px) saturate(2);-webkit-backdrop-filter:blur(8px) saturate(2);box-shadow:inset 0 -8px 16px rgba(255,255,255,.18),0 10px 30px color-mix(in srgb,var(--accent) 45%,transparent);animation:orbf 3.2s ease-in-out infinite;transition:width .3s,height .3s,transform .3s}
+#orbw.idle #orb{transform:scale(.62);opacity:.85}
+@keyframes orbf{50%{translate:0 -6px;border-radius:48% 52% 50% 50%/52% 48% 52% 48%}}
+#orb i{position:absolute;top:44%;width:7px;height:9px;border-radius:50%;background:#0a1230;transition:transform .08s}#orb i.l{inset-inline-start:30%}#orb i.r{inset-inline-end:30%}
+#orbw.happy #orb{box-shadow:0 0 0 3px rgba(95,227,161,.6),0 10px 34px rgba(95,227,161,.7);animation:orbh .6s ease}
+#orbw.sad #orb{box-shadow:0 0 0 3px rgba(255,122,144,.6),0 10px 34px rgba(255,122,144,.6);animation:orbs .5s ease}
+@keyframes orbh{40%{transform:scale(1.25) translateY(-10px)}}@keyframes orbs{25%{translate:-6px 0}50%{translate:6px 0}75%{translate:-3px 0}}
+#otip{position:absolute;top:-34px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 12px var(--body);background:var(--glass);backdrop-filter:blur(14px);padding:3px 10px;border-radius:99px;border:1px solid var(--brd);opacity:0;transition:opacity .25s;pointer-events:none}
+#orbw.say #otip{opacity:1}
+
 </style>
 </head>
 <body>
