@@ -2612,6 +2612,23 @@ body::after{display:none!important} /* طبقة v3 الدافئة كانت بت�
 [data-theme=sunset]{--g3:#ff4d7e}
 [data-theme=mint]{--g3:#00b894}
 
+/* --- إلغاء الطبقة الفاتحة القديمة اللي كانت بتفرض نفسها فوق الثيم الغامق --- */
+html body{background:var(--bg)!important;background-image:none!important;color:var(--ink)!important}
+html:not([data-theme=pearl]) .brand b{color:var(--ink)}
+html:not([data-theme=pearl]) .brand small{color:var(--muted)}
+html:not([data-theme=pearl]) .stats .chip{background:var(--glass)!important;border:1px solid var(--glassb)!important;color:var(--ink)}
+html:not([data-theme=pearl]) .btn{background:linear-gradient(135deg,var(--g1),var(--g2))!important;color:#fff!important;border:0!important}
+html:not([data-theme=pearl]) .btn.ghost{background:var(--glass2)!important;color:var(--ink)!important;border:1px solid var(--glassb)!important}
+html:not([data-theme=pearl]) .btn.danger{background:var(--bad)!important;color:#fff!important}
+html:not([data-theme=pearl]) .prog i{background:linear-gradient(90deg,var(--g1),var(--g2))!important}
+html:not([data-theme=pearl]) .link,html:not([data-theme=pearl]) .text-action,html:not([data-theme=pearl]) .lnk{color:var(--accent)!important}
+html:not([data-theme=pearl]) .cont{background:color-mix(in srgb,var(--accent) 20%,transparent)!important;border:1px solid var(--glassb)!important;color:var(--ink)}
+html:not([data-theme=pearl]) .cont .btn{background:var(--accent)!important;color:var(--accent-ink)!important}
+html:not([data-theme=pearl]) .drop{background:var(--glass2)!important;border-color:var(--glassb)!important}
+html:not([data-theme=pearl]) .note{background:var(--warn-soft)!important;color:var(--ink)}
+html:not([data-theme=pearl]) .seg{background:var(--glass2)!important;border:1px solid var(--glassb)!important}
+html:not([data-theme=pearl]) .seg button.on{background:var(--glassb)!important;color:var(--ink)!important}
+
 /* --- زجاج أشف وأعمق بلر --- */
 .card,.opt,.unit,.pli,.mode,.item,.file,.tg,.vrow,.exm,.rv,.note,.fb,.cred,.cont,.rcard,.seg,.tabs,.chip,.gl{
   -webkit-backdrop-filter:blur(26px) saturate(1.9);backdrop-filter:blur(26px) saturate(1.9);
@@ -2686,7 +2703,7 @@ html:not([data-theme=pearl]) .progress-track i{background:var(--accent)}
 html:not([data-theme=pearl]) .level-pill{background:var(--accent-soft);color:var(--accent)}
 html:not([data-theme=pearl]) .plan-strip{color:var(--muted)}
 html:not([data-theme=pearl]) .action-arrow{color:var(--accent)}
-html:not([data-theme=pearl]) .tabs button{color:var(--muted)}
+html:not([data-theme=pearl]) .tabs button{color:var(--muted)!important}
 html:not([data-theme=pearl]) .tabs button.on{background:var(--glassb)!important;color:var(--ink)!important}
 html:not([data-theme=pearl]) .book-art{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(210,225,255,.85))}
 /* شريط التابات السفلي على الموبايل يبقى زجاج غامق */
