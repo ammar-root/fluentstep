@@ -646,9 +646,21 @@ select{appearance:none}
 #otip{position:absolute;top:-34px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 12px var(--body);background:rgba(16,22,40,.92);padding:3px 10px;border-radius:99px;border:1px solid var(--brd);opacity:0;transition:opacity .25s;pointer-events:none}
 #orbw.say #otip{opacity:1}
 
+/* ---- dev kill-switches (URL params, for raster-bug isolation) ---- */
+html.ks-nobf *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.ks-nobg #bg3d,html.ks-nobg #px{display:none!important}
+
 </style>
 </head>
 <body>
+<script>
+/* dev kill-switches: ?nobf strips backdrop-filter, ?nobg hides bg canvases,
+   ?nolenis skips Lenis, ?nomotion skips the whole motion layer */
+(function(){var q=location.search;var h=document.documentElement;
+if(q.indexOf('nobf')>-1)h.classList.add('ks-nobf');
+if(q.indexOf('nobg')>-1)h.classList.add('ks-nobg');
+window.__KS={nolenis:q.indexOf('nolenis')>-1,nomotion:q.indexOf('nomotion')>-1};})();
+</script>
 <div id="bgl"></div><canvas id="px" aria-hidden="true"></canvas>
 <div class="wrap">
   <div class="bar">
@@ -2696,6 +2708,7 @@ if(X.p.plan!='max')O.t=setInterval(async()=>{const r=await spend();if(r){orbTogg
    hero background video, counting numbers. Additive only: app logic untouched. */
 (function () {
   'use strict';
+  if (window.__KS && window.__KS.nomotion) return;
   var reduce = false;
   try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   var hasGsap = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
@@ -2703,7 +2716,7 @@ if(X.p.plan!='max')O.t=setInterval(async()=>{const r=await spend();if(r){orbTogg
 
   /* Lenis smooth scroll */
   var lenis = null;
-  if (!reduce && typeof Lenis !== 'undefined') {
+  if (!reduce && typeof Lenis !== 'undefined' && !(window.__KS && window.__KS.nolenis)) {
     try {
       lenis = new Lenis({ duration: 1.15, smoothWheel: true });
       if (hasGsap) {
