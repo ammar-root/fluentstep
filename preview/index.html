@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<style id="cinema">
+<style>
 /* ============================================================
    خطوة إنجليزي — Cinematic rebuild (from scratch)
    AMOLED cinema · liquid glass · aurora motion · scroll-driven
@@ -79,8 +79,7 @@ body{
 /* ---- cinematic backdrop: two close-tone liquid blobs ---- */
 body::before,body::after{
   content:"";position:fixed;z-index:-2;pointer-events:none;
-  width:72vmax;height:72vmax;border-radius:50%;
-  filter:blur(90px);
+  width:88vmax;height:88vmax;border-radius:50%;
 }
 body::before{
   top:-24vmax;inset-inline-start:-18vmax;
@@ -249,7 +248,7 @@ select{appearance:none}
   background:var(--bg2);
 }
 .hero-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;
-  opacity:var(--hero-dim);filter:saturate(1.15)}
+  opacity:var(--hero-dim)}
 .welcome::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
   background:linear-gradient(to top,color-mix(in srgb,var(--bg) 88%,transparent) 8%,transparent 55%),
              linear-gradient(105deg,color-mix(in srgb,var(--bg) 55%,transparent),transparent 65%)}
@@ -628,7 +627,7 @@ select{appearance:none}
 .lg-cv{position:absolute;inset:0}
 
 /* reveal helpers (motion.js drives GSAP; these are no-JS fallbacks) */
-.rv-up{will-change:transform,opacity}
+.rv-up{}
 @media(prefers-reduced-motion:reduce){
   body::before,body::after,.orbit,.book-art span,.nx-hint{animation:none!important}
 }
@@ -637,7 +636,7 @@ select{appearance:none}
 :root{--g1:var(--acc2)}
 #bg3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:-2;pointer-events:none;opacity:.85}
 @media(max-width:720px){#bg3d{display:none}}
-#orbw{position:fixed;z-index:80;left:0;top:0;width:58px;height:58px;pointer-events:none;will-change:transform}
+#orbw{position:fixed;z-index:80;left:0;top:0;width:58px;height:58px;pointer-events:none}
 #orbw[hidden]{display:none}
 #orb{position:absolute;inset:0;border-radius:50%;pointer-events:auto;cursor:pointer;border:1px solid rgba(255,255,255,.5);background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),rgba(255,255,255,.25) 30%,transparent 46%),radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--accent) 65%,transparent),color-mix(in srgb,var(--g1) 55%,transparent) 70%,transparent);backdrop-filter:blur(8px) saturate(2);-webkit-backdrop-filter:blur(8px) saturate(2);box-shadow:inset 0 -8px 16px rgba(255,255,255,.18),0 10px 30px color-mix(in srgb,var(--accent) 45%,transparent);animation:orbf 3.2s ease-in-out infinite;transition:width .3s,height .3s,transform .3s}
 #orbw.idle #orb{transform:scale(.62);opacity:.85}
@@ -2768,10 +2767,10 @@ if(X.p.plan!='max')O.t=setInterval(async()=>{const r=await spend();if(r){orbTogg
     killReveals();
     var heroBits = root.querySelectorAll('.welcome-copy > *');
     if (heroBits.length) {
-      gsap.fromTo(heroBits, { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: 1.05, stagger: 0.12, ease: 'power3.out', delay: 0.1 });
+      gsap.fromTo(heroBits, { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: 1.05, stagger: 0.12, ease: 'power3.out', delay: 0.1, clearProps: 'transform,opacity' });
       var w = root.querySelector('.welcome');
       if (w) {
-        gsap.fromTo(w, { scale: 0.965, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.1, ease: 'power3.out' });
+        gsap.fromTo(w, { scale: 0.965, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.1, ease: 'power3.out', clearProps: 'transform,opacity' });
         /* subtle parallax on hero video */
         var v = w.querySelector('.hero-vid');
         if (v) {
@@ -2786,7 +2785,7 @@ if(X.p.plan!='max')O.t=setInterval(async()=>{const r=await spend();if(r){orbTogg
     var cards = root.querySelectorAll('.stat-tile, .action-card, .continue-card, .card, .lv, .gl, .rcard, .pli, .plan, .home-section-head, .plan-strip, .home-bottom-links, .nx-stage, .cgrid > *, .grid3 > *');
     cards.forEach(function (c, i) {
       var tw = gsap.fromTo(c, { y: 34, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 0.85, ease: 'power3.out', delay: (i % 4) * 0.05,
+        y: 0, opacity: 1, duration: 0.85, ease: 'power3.out', delay: (i % 4) * 0.05, clearProps: 'transform,opacity',
         scrollTrigger: { trigger: c, start: 'top 94%', once: true }
       });
       if (tw.scrollTrigger) triggers.push(tw.scrollTrigger);
