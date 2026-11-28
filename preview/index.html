@@ -2465,7 +2465,8 @@ function nucleusStage() {
 /* ---------- creative login: charge the nucleus ---------- */
 function loginGate() {
   if (window.__KU) { store.set('user', { name: window.__KU.name }); }
-  if (store.get('user', null)) { greet(); return; }
+  const u0 = store.get('user', null);
+  if (u0) { if (u0.age || u0.ageSkip) { greet(); return; } ageStep(greet); return; }
   const cv = h('canvas', { class: 'lg-cv' });
   const inp = h('input', { class: 'lg-in', type: 'text', maxlength: '24', placeholder: 'اكتب اسمك', autocomplete: 'off', 'aria-label': 'اسمك' });
   const btn = h('button', { type: 'button', class: 'lg-btn' }, h('i', { class: 'lg-fill' }), h('span', null, 'اضغط مطوّلًا لتشحن النواة'));
@@ -2507,7 +2508,7 @@ function greet() { const u = store.get('user', null); if (!u) return; const sm =
 function ageStep(next) {
   let u = {};
   try { u = store.get('user', {}) || {}; } catch (e) {}
-  if (u.age) { next(); return; }
+  if (u.age || u.ageSkip) { next(); return; }
   const MIN = 7, MAX = 70, STEP = 10;
   let cur = 18;
   const num = h('div', { class: 'ag-num' }, String(cur));
@@ -2543,7 +2544,7 @@ function ageStep(next) {
     });
   }, { passive: true });
   function close(save) {
-    if (save) { try { store.set('user', Object.assign({}, store.get('user', {}) || {}, { age: cur })); } catch (e) {} }
+    try { store.set('user', Object.assign({}, store.get('user', {}) || {}, save ? { age: cur } : { ageSkip: true })); } catch (e) {}
     ov.remove(); next();
   }
   doneB.onclick = () => close(true);
