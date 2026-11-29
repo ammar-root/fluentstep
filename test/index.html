@@ -130,7 +130,7 @@ img{max-width:100%}
   padding:12px 16px;display:flex;flex-direction:column;gap:12px;
 }
 .top{display:flex;align-items:center;gap:12px}
-.brand{display:flex;align-items:center;gap:11px;flex:1 1 0;min-width:0}
+.brand{display:flex;align-items:center;gap:11px;flex:1 1 0;min-width:0;overflow:hidden}
 .mark{
   flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
   background:var(--grad);color:#fff;
@@ -162,10 +162,13 @@ main{padding-top:26px;display:flex;flex-direction:column;gap:26px;min-height:60v
 @media(max-width:720px){
   .bar{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--bg) 78%,transparent)}
   .tabs{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));inset-inline:14px;z-index:45;
-    background:color-mix(in srgb,var(--bg) 52%,transparent);
-    
+    background:color-mix(in srgb,var(--bg) 88%,transparent);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    overflow-x:auto;scrollbar-width:none;
     box-shadow:0 18px 50px -14px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.08)}
-  .tabs button{padding:11px 6px;font-size:12.5px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{padding:10px 9px;font-size:11px;white-space:nowrap;flex:1 0 auto}
+  .wrap{padding-bottom:175px}
 }
 
 /* ================= glass system ================= */
@@ -290,8 +293,11 @@ select{appearance:none}
   .welcome-copy{padding:24px 20px;gap:14px}
   .welcome-copy h1{font-size:clamp(34px,10.5vw,46px)}
   .welcome-btn{padding:14px 28px;font-size:16px}
-  .brand b{font-size:16.5px}
-  .brand small{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  .brand b{font-size:15.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .brand small{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+  .brand>div:last-child{min-width:0;overflow:hidden}
+  .stats .chip{padding:5px 10px;font-size:11px;gap:4px}
+  .top{gap:8px}
   .bar{padding:10px 12px;gap:10px}
 }
 
@@ -689,6 +695,8 @@ select{appearance:none}
 .ag-num.pop{transform:scale(1.07)}
 .ag-unit{color:var(--mut);font-size:15px;margin-top:-8px}
 .ag-ruler{position:relative;width:100%;direction:ltr}
+::-webkit-scrollbar{width:0;height:0}
+html{scrollbar-width:none}
 .ag-scroll{overflow-x:auto;scrollbar-width:none;cursor:grab;padding:30px 0 4px}
 .ag-scroll::-webkit-scrollbar{display:none}
 .ag-track{display:flex;align-items:flex-end;width:max-content}
@@ -1187,12 +1195,12 @@ const MODES = [
 const LEVELS = { easy: ['سهل', 'A2 (very simple sentences, common words)'], mid: ['متوسط', 'B1 (clear and straightforward)'], hard: ['متقدم', 'B2 (academic but readable)'] };
 const TYPE_AR = { mcq: 'اختيار من متعدد', tf: 'صح أو غلط', fill: 'أكمل', short: 'إجابة قصيرة' };
 const ERR = {
-  not_granted: 'لازم توافق على استخدام Claude عشان نعمل الامتحان. اضغط "اعمل الامتحان" تاني ووافق.',
-  sampling_disabled: 'Claude مش متاح في حسابك الحالي.',
+  not_granted: 'لازم توافق على استخدام خدمة إنشاء الامتحانات عشان نكمل. اضغط "اعمل الامتحان" تاني ووافق.',
+  sampling_disabled: 'خدمة إنشاء الامتحانات مش متاحة في حسابك الحالي.',
   rate_limited: 'وصلت للحد المسموح دلوقتي. استنى شوية وجرّب تاني.',
-  session_expired: 'سجّل دخولك على Claude تاني وبعدين جرّب.',
+  session_expired: 'جلسة الخدمة انتهت. حدّث الصفحة وجرّب تاني.',
   image_rejected: 'إحدى الصور مش مقبولة (حجم كبير أو نوع مش مدعوم). جرّب صورة تانية.',
-  refused: 'Claude مقدرش يعمل امتحان من الملف ده. جرّب جزء تاني منه.',
+  refused: 'الخدمة مقدرتش تعمل امتحان من الملف ده. جرّب جزء تاني منه.',
   invalid_json: 'الرد جه ناقص. اضغط "اعمل الامتحان" تاني، أو قلّل عدد الأسئلة.',
   prompt_too_large: 'الملف كبير. حدد صفحات أقل.',
   empty_completion: 'مجاش رد. جرّب تاني بعدد أسئلة أقل.',
@@ -1294,7 +1302,7 @@ async function generate() {
     let imgs = [];
     if (hasImgFile) imgs = await gatherImages();
     if (hasImgFile && !imgs.length && text.length < 200) throw { code: 'images_unavailable' };
-    E.stage = 'Claude بيكتب الأسئلة…'; refreshBusy();
+    E.stage = 'بنكتب الأسئلة…'; refreshBusy();
     const prompt = buildPrompt(text, imgs.length, cut, one);
     const opt = { signal: ctl.signal, cache: false, onText: ({ text: t }) => { E.chars = t.length; refreshBusy(); } };
     if (imgs.length) opt.images = imgs;
@@ -1376,9 +1384,18 @@ function viewExam(root) {
     settings.append(h('p', { class: 'small' }, 'هنحوّل كل أسئلة الامتحان بنفس الترتيب والنوع.'));
   }
 
-  const warn = SAMPLE === null ? h('div', { class: 'note' }, 'عمل الامتحانات من الملفات بيشتغل لما تفتح الصفحة من حساب Claude. التمرين والامتحان التجريبي شغالين عادي.') : null;
+  const warn = SAMPLE === null ? h('div', { class: 'note' }, 'ميزة تحويل الملفات لامتحانات لسه جاية قريب. الامتحان التجريبي وامتحانات الوحدات شغالة دلوقتي.') : null;
   const err = E.err ? h('div', { class: 'note err', role: 'alert' }, E.err) : null;
 
+  if (SAMPLE === null) {
+    root.append(
+      h('section', { class: 'stack', style: '--g:8px' },
+        h('h1', null, 'الامتحانات'),
+        h('p', { class: 'lead' }, 'اختبر نفسك وراجع فهمك. الامتحانات المرتبطة بالفيديوهات والوحدات هتلاقيها داخل محتواها.')),
+      warn, err,
+      h('button', { type: 'button', class: 'btn ghost block', onclick: () => openExam(DEMO) }, 'جرّب امتحان تجريبي من غير ملف'));
+    return;
+  }
   root.append(
     h('section', { class: 'stack', style: '--g:8px' },
       h('h1', null, 'الامتحانات'),
@@ -1994,7 +2011,7 @@ function ytEmbed(y) { return y.list && !y.video ? 'https://www.youtube-nocookie.
 function sentencesOf(text) { return text.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(s => { const w = s.split(' ').length; return w >= 5 && w <= 26 && /^[A-Za-z]/.test(s); }); }
 function localQuiz(title, text) {
   const qs = []; for (const s of shuf(sentencesOf(text)).slice(0, 12)) { const f = makeFill([s, ''], [], false); if (f) { f.q_ar = ''; qs.push(f); } }
-  return { id: 'x' + Date.now().toString(36), mode: 'lecture', created: Date.now(), language: 'en', title: title, title_ar: '', summary_ar: 'اختبار سريع من ملاحظاتك. لو عايز أسئلة صح وغلط واختيار من متعدد افتح الصفحة من حساب Claude.', vocab: [], sentences: [], questions: qs };
+  return { id: 'x' + Date.now().toString(36), mode: 'lecture', created: Date.now(), language: 'en', title: title, title_ar: '', summary_ar: 'اختبار سريع من ملاحظاتك.', vocab: [], sentences: [], questions: qs };
 }
 async function quizFromNotes(title, text, count) {
   if (!SAMPLE) return localQuiz(title, text);
@@ -2245,7 +2262,7 @@ function viewSkills(root) {
   root.append(h('section', { class: 'stack', style: '--g:8px' }, h('h1', null, 'اكتب وتكلم'), h('p', { class: 'lead' }, 'اكتب نص وخد تقييم بدرجة وتصحيح بالعربي، أو اتكلم مع مدرس محادثة بيصحّحلك كل رد.')),
     seg([['write', 'الكتابة'], ['speak', 'المحادثة']], K.tab, (k) => { K.tab = k; render(false); }, 'القسم'),
     h('div', { class: 'fld' }, h('span', { class: 'lb' }, 'مستواك'), seg(LV3, K.lv, (k) => { if (k !== K.lv) { K.lv = k; K.ti = 0; K.res = null; K.text = ''; S.k.chat = { turns: [], busy: false, err: '', ctl: null, draft: '' }; } render(false); }, 'المستوى')));
-  if (SAMPLE === null) root.append(h('div', { class: 'note' }, 'التقييم والمحادثة بيشتغلوا لما تفتح الصفحة من حساب Claude.'));
+  if (SAMPLE === null) { root.append(h('div', { class: 'note' }, 'التقييم الذكي للكتابة والمحادثة لسه جايين قريب.')); return; }
   if (K.tab === 'write') writeUI(root); else speakUI(root);
 }
 
@@ -2262,7 +2279,7 @@ function writeUI(root) {
   if (K.res) {
     const R = K.res; const CR = [['task', 'الإجابة على المطلوب'], ['coherence', 'ترتيب الأفكار والربط'], ['vocab', 'المفردات'], ['grammar', 'القواعد']];
     const crit = h('div', null); CR.forEach(([k, t]) => crit.append(h('div', { class: 'crit' }, h('span', { class: 'n' }, String(R.criteria[k].score)), h('div', { class: 'stack', style: '--g:2px' }, h('b', null, t), h('span', { class: 'small' }, R.criteria[k].note)))));
-    root.append(h('div', { class: 'card stack' }, h('span', { class: 'small' }, 'درجتك التقريبية'), h('div', { class: 'band' }, R.band.toFixed(1)), h('span', { class: 'small' }, 'من ٩. التقييم من Claude للتدريب، مش رسمي.'), crit));
+    root.append(h('div', { class: 'card stack' }, h('span', { class: 'small' }, 'درجتك التقريبية'), h('div', { class: 'band' }, R.band.toFixed(1)), h('span', { class: 'small' }, 'من ٩. تقييم تلقائي للتدريب، مش رسمي.'), crit));
     if (R.strengths) root.append(h('div', { class: 'card stack', style: '--g:6px' }, h('h3', null, 'نقاط القوة'), h('p', null, R.strengths)));
     if (R.mistakes.length) { const l = h('div', { class: 'stack', style: '--g:8px' }); R.mistakes.forEach(m => l.append(h('div', { class: 'mis' }, h('span', { class: 'w' }, m.wrong), h('span', { class: 'r' }, m.right), h('span', { class: 'small' }, m.why)))); root.append(h('div', { class: 'card stack' }, h('h3', null, 'أهم الأخطاء'), l)); }
     if (R.improved) root.append(h('div', { class: 'card stack' }, h('h3', null, 'النسخة المصحّحة'), h('div', { class: 'model', lang: 'en', style: 'white-space:pre-wrap' }, R.improved), tts.ok ? h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn ghost sm', onclick: () => tts.say(R.improved, 0.9) }, icon('speaker'), 'اسمعها')) : null));
