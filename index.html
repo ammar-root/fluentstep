@@ -899,19 +899,28 @@ const main = document.getElementById('main');
       json: async (prompt, opt = {}) => {
         if (opt.images && opt.images.length) throw { code: 'images_unavailable' };
         const work = (async () => {
-          const r = await fetch('https://text.pollinations.ai/openai', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: opt.signal,
-            body: JSON.stringify({ model: 'openai', jsonMode: true, messages: [
-              { role: 'system', content: 'You are an English-teaching assistant inside an Arabic learning app. Reply with valid JSON only, no markdown fences, no commentary.' },
-              { role: 'user', content: prompt }
-            ] })
-          });
-          if (r.status === 429) throw { code: 'rate_limited' };
-          if (!r.ok) throw { code: 'upstream_error' };
-          const j = await r.json();
-          const t = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+          const SYS = 'You are an English-teaching assistant inside an Arabic learning app. Reply with valid JSON only, no markdown fences, no commentary.';
+          let r, t;
+          if (prompt.length <= 7000) {
+            r = await fetch('https://text.pollinations.ai/' + encodeURIComponent(SYS + '\n\n' + prompt) + '?model=openai&json=true', { signal: opt.signal });
+            if (r.status === 429) throw { code: 'rate_limited' };
+            if (!r.ok) throw { code: 'upstream_error' };
+            t = await r.text();
+          } else {
+            r = await fetch('https://text.pollinations.ai/openai', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: opt.signal,
+              body: JSON.stringify({ model: 'openai', jsonMode: true, messages: [
+                { role: 'system', content: SYS },
+                { role: 'user', content: prompt }
+              ] })
+            });
+            if (r.status === 429) throw { code: 'rate_limited' };
+            if (!r.ok) throw { code: 'upstream_error' };
+            const j = await r.json();
+            t = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+          }
           let data = null;
           try { data = JSON.parse(t); } catch (e) {
             const m = t.match(/\{[\s\S]*\}/);
