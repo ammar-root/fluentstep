@@ -2805,7 +2805,8 @@ let data=null,error=null;
 try{let tok=K;try{const t=JSON.parse(localStorage.getItem('sb-'+U.split('//')[1].split('.')[0]+'-auth-token'));if(t&&t.access_token)tok=t.access_token}catch(_){}
 const r=await fetch(U+'/rest/v1/rpc/leaderboard',{method:'POST',headers:{'apikey':K,'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({limit_n:50})});
 if(r.ok){data=await r.json()}else{error={message:'HTTP '+r.status}}}catch(e2){error=e2}
-if(error){try{const a=document.querySelector('a[href="#leaderboard"]');if(a)a.style.display='none'}catch(_){}x.innerHTML=hd('المتصدرون')+'<div class="gl err2">ميزة المتصدرين مش متفعّلة على السيرفر ده لسه. ('+e(error.message)+')</div>';return}
+if(error){try{if(String(error.message).indexOf('404')>=0){const a=document.querySelector('a[href="#leaderboard"]');if(a)a.style.display='none'}}catch(_){}x.innerHTML=hd('المتصدرون')+'<div class="gl err2">ميزة المتصدرين مش متفعّلة على السيرفر ده لسه. ('+e(error.message)+')</div>';return}
+try{const a=document.querySelector('a[href="#leaderboard"]');if(a)a.style.display=''}catch(_){}
 const rows=data||[],me=X.u&&X.u.id,mine=rows.find(r=>r.id===me),medal=i=>i==0?'🥇':i==1?'🥈':i==2?'🥉':'#'+(i+1),con=k=>k&&CO[k]?CO[k]:'';
 x.innerHTML=hd('المتصدرون')
 +'<div class="gl" style="margin-bottom:12px"><h3>🏆 نقاطك: '+((window.__khotwaXpGet&&window.__khotwaXpGet())||0)+'</h3><p class="mut">'+(mine?'ترتيبك رقم '+mine.rank+' بين '+rows.length+' متعلم.':'كمّل تدريب واختبارات عشان تدخل الترتيب.')+' النقاط بتتجمع من الاختبارات والتدريب والمراجعة، وتتحفظ في حسابك.</p></div>'
