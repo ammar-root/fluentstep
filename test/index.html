@@ -2423,7 +2423,7 @@ function viewPlaylists(root) {
   if (seedLists.length) {
     const sl2 = h('div', { class: 'card list' });
     for (const r of seedLists) sl2.append(h('div', { class: 'item' }, h('div', { class: 'grow stack', style: '--g:2px' }, h('b', { dir: 'auto' }, r.title), h('span', { class: 'small' }, (r.level || '') + ' · ' + (r.country == 'AR' ? 'شرح بالعربي' : 'English only')))),
-      h('button', { type: 'button', class: 'btn sm', onclick: () => window.openYt(r.url, r.title) }, 'شغّل')));
+      h('button', { type: 'button', class: 'btn sm', onclick: () => window.openYt(r.url, r.title) }, 'شغّل'));
     root.append(h('h2', { style: 'margin:16px 0 0;font-size:17px' }, 'قوائم جاهزة من المنصة'), sl2);
   }
 
