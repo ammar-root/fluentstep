@@ -2353,7 +2353,7 @@ async function evalWriting(topic, minw) {
       mistakes: (Array.isArray(d && d.mistakes) ? d.mistakes : []).slice(0, 5).map(m => ({ wrong: str(m && m.wrong, 200), right: str(m && m.right, 200), why: str(m && m.why_ar, 300) })).filter(m => m.wrong && m.right) };
     hist.write.push({ t: Date.now(), band, lv: K.lv }); hist.write = hist.write.slice(-30); store.set('hist', hist); logAct('write', 1); addXp(15);
   } catch (e) { K.err = sampleErr(e); }
-  K.busy = false; K.ctl = null; if (S.view === 'skills') render(false);
+  K.busy = false; K.ctl = null; if (S.view === 'skills' || S.view === 'practice') render(false);
 }
 
 function speakUI(root) {
@@ -2407,9 +2407,9 @@ async function sendSay(text) {
     me.fix = str(d && d.fixed, 600) || text; me.tip = str(d && d.tip_ar, 300);
     C.turns.push({ role: 'ai', en: reply, ar: str(d && d.reply_ar, 500) });
     logAct('speak', 1); addXp(4);
-    if (S.view === 'skills' && S.k.tab === 'speak') { C.busy = false; C.ctl = null; render(false); tts.say(reply, 0.95); try { window.scrollTo(0, document.body.scrollHeight); } catch (e) {} return; }
+    if ((S.view === 'skills' || S.view === 'practice') && S.k.tab === 'speak') { C.busy = false; C.ctl = null; render(false); tts.say(reply, 0.95); try { window.scrollTo(0, document.body.scrollHeight); } catch (e) {} return; }
   } catch (e) { C.err = sampleErr(e); C.draft = text; C.turns.pop(); }
-  C.busy = false; C.ctl = null; if (S.view === 'skills') render(false);
+  C.busy = false; C.ctl = null; if (S.view === 'skills' || S.view === 'practice') render(false);
 }
 
 /* ---------- boot ---------- */
