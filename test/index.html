@@ -781,6 +781,7 @@ function addXp(n) {
   if (pr.last !== today) { pr.streak = pr.last === dayKey(y) ? pr.streak + 1 : 1; pr.last = today; }
   pr.xp += n; store.set('prog', pr); updateStats(); try { window.__khotwaXpSync && window.__khotwaXpSync(pr.xp); } catch (_) {}
 }
+window.__khotwaXpGet = function () { return pr.xp; };
 window.__khotwaXpSet = function (n) { if (typeof n === 'number' && n > pr.xp) { pr.xp = n; store.set('prog', pr); updateStats(); } };
 function updateStats() {
   const s = document.getElementById('stStreak'), x = document.getElementById('stXp');
@@ -2788,7 +2789,7 @@ if(r.ok){data=await r.json()}else{error={message:'HTTP '+r.status}}}catch(e2){er
 if(error){x.innerHTML=hd('المتصدرون')+'<div class="gl err2">ميزة المتصدرين مش متفعّلة على السيرفر ده لسه. ('+e(error.message)+')</div>';return}
 const rows=data||[],me=X.u&&X.u.id,mine=rows.find(r=>r.id===me),medal=i=>i==0?'🥇':i==1?'🥈':i==2?'🥉':'#'+(i+1),con=k=>k&&CO[k]?CO[k]:'';
 x.innerHTML=hd('المتصدرون')
-+'<div class="gl" style="margin-bottom:12px"><h3>🏆 نقاطك: '+pr.xp+'</h3><p class="mut">'+(mine?'ترتيبك رقم '+mine.rank+' بين '+rows.length+' متعلم.':'كمّل تدريب واختبارات عشان تدخل الترتيب.')+' النقاط بتتجمع من الاختبارات والتدريب والمراجعة، وتتحفظ في حسابك.</p></div>'
++'<div class="gl" style="margin-bottom:12px"><h3>🏆 نقاطك: '+((window.__khotwaXpGet&&window.__khotwaXpGet())||0)+'</h3><p class="mut">'+(mine?'ترتيبك رقم '+mine.rank+' بين '+rows.length+' متعلم.':'كمّل تدريب واختبارات عشان تدخل الترتيب.')+' النقاط بتتجمع من الاختبارات والتدريب والمراجعة، وتتحفظ في حسابك.</p></div>'
 +'<div class="gl">'+(rows.length?rows.map((r,i)=>'<div class="urow">'+'<div><b style="min-width:46px;display:inline-block">'+medal(i)+'</b>'+(r.id===me?'<b>':'')+e(r.display_name||'متعلم')+(r.id===me?'</b> <span class="tg2">أنت</span>':'')+(con(r.country)?' <span class="mut">· '+e(con(r.country))+'</span>':'')+'</div><div class="r"><b>'+r.xp+'</b> <span class="mut">نقطة</span></div></div>').join(''):'<p class="mut">لسه مفيش نقاط متسجلة. كن أول واحد يدخل الترتيب!</p>')+'</div>'};
 PG.admin=async x=>{if(!isAdm()){location.hash='#home';return}x.innerHTML=hd('لوحة الأدمن')+'<div class="gl">جاري التحميل…</div>';
 const[{data:us},{data:cs}]=await Promise.all([sb.from('profiles').select('*').order('created_at'),sb.from('courses').select('*').order('created_at',{ascending:false})]),own=X.p.role=='owner';let msg='';
