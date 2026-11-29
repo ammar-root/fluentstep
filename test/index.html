@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('kh_theme')||'espresso'}catch(e){document.documentElement.dataset.theme='espresso'}</script>
+<script>try{let t=localStorage.getItem('kh_theme');if(!t||t==='espresso'){t='dusk';localStorage.setItem('kh_theme',t)}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dusk'}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04050c">
@@ -54,6 +54,16 @@ html[data-theme=pearl]{
   --brd:rgba(19,27,49,.10); --brd2:rgba(19,27,49,.18);
   --blob1:rgba(99,102,241,.16); --blob2:rgba(14,165,233,.12);
   --hero-dim:.30;
+}
+
+html[data-theme=dusk]{
+  --bg:#0A1020; --bg2:#121C33; --ink:#F4ECDD; --mut:#BCAF96; --faint:#756D5C;
+  --accent:#9CC2FF; --acc2:#EDBB74; --acc3:#D8B08C; --accent-ink:#0A1020;
+  --ok:#34d399; --bad:#fb7185; --warn:#fbbf24;
+  --glass:rgba(220,200,160,.06); --glass2:rgba(220,200,160,.11);
+  --brd:rgba(230,210,170,.14); --brd2:rgba(230,210,170,.26);
+  --blob1:rgba(66,104,186,.30); --blob2:rgba(214,164,96,.16);
+  --hero-dim:.5;
 }
 html[data-theme=espresso]{
   --bg:#160d07; --bg2:#2a1a10; --ink:#F2E8DA; --mut:#c9b39b; --faint:#8a7460;
@@ -663,6 +673,68 @@ select{appearance:none}
 @keyframes orbh{40%{transform:scale(1.25) translateY(-10px)}}@keyframes orbs{25%{translate:-6px 0}50%{translate:6px 0}75%{translate:-3px 0}}
 #otip{position:absolute;top:-34px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 12px var(--body);background:rgba(16,22,40,.92);padding:3px 10px;border-radius:99px;border:1px solid var(--brd);opacity:0;transition:opacity .25s;pointer-events:none}
 #orbw.say #otip{opacity:1}
+
+
+/* ================= the building — six floating floors + TEST gate ================= */
+.bld-scene{position:relative;margin:6px 0 4px;padding:26px 10px 20px;border-radius:26px;overflow:hidden;
+  background:linear-gradient(180deg,#16223f 0%,#101a30 45%,#0a1020 100%);
+  border:1px solid var(--brd)}
+.bld-scene::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(1.5px 1.5px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 32% 8%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 55% 14%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 74% 10%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 22%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 45% 26%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 66% 30%,#fff4 50%,transparent 51%)}
+.bld-moon{position:absolute;top:14px;inset-inline-start:18px;width:44px;height:44px;border-radius:50%;
+  background:radial-gradient(circle at 38% 35%,#fdf6e3,#e8d9b8 60%,#c9b489 100%);
+  box-shadow:0 0 34px 8px rgba(240,220,170,.28)}
+.bld-title{text-align:center;margin:0 0 18px}
+.bld-title h2{margin:0;font-family:var(--display);font-size:21px;color:#F4ECDD}
+.bld-title p{margin:3px 0 0;font-size:12px;color:#BCAF96}
+.bld-wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0 4px;perspective:700px}
+.floor{position:relative;width:min(78%,300px);border:1px solid rgba(230,210,170,.16);border-radius:12px;
+  background:linear-gradient(180deg,#141d33,#0d1425);
+  padding:10px 12px 9px;cursor:pointer;text-align:start;color:#F4ECDD;font-family:var(--body);
+  transform:rotateX(9deg);transform-style:preserve-3d;
+  box-shadow:0 14px 22px -12px rgba(0,0,0,.75);
+  animation:floorFloat 5.2s ease-in-out infinite;animation-delay:calc(var(--i)*-.7s);
+  transition:border-color .25s,box-shadow .25s,filter .25s}
+.floor:nth-child(odd){width:min(72%,276px)}
+@keyframes floorFloat{0%,100%{transform:rotateX(9deg) translateY(0)}50%{transform:rotateX(9deg) translateY(-5px)}}
+.floor:active{transform:rotateX(9deg) translateY(1px) scale(.985)}
+.floor .f-top{display:flex;align-items:baseline;gap:8px}
+.floor .f-code{font-family:var(--display);font-weight:800;font-size:17px;color:#F4ECDD;min-width:34px}
+.floor .f-name{font-size:12.5px;color:#BCAF96;flex:1}
+.floor .f-state{font-size:10.5px;color:#756D5C}
+.floor .f-wins{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}
+.floor .win{width:13px;height:16px;border-radius:3px 3px 1px 1px;background:#0a0f1d;border:1px solid rgba(230,210,170,.12);transition:background .3s}
+.floor.dark{filter:saturate(.4) brightness(.72)}
+.floor.dark .f-code,.floor.dark .f-name{color:#8a8272}
+.floor .win.on{background:linear-gradient(180deg,#ffe9b8,#f2c66d);border-color:#f2c66d;
+  box-shadow:0 0 10px 1px rgba(242,198,109,.55);animation:winTwinkle 3.4s ease-in-out infinite;animation-delay:calc(var(--w)*-.4s)}
+@keyframes winTwinkle{0%,100%{opacity:1}50%{opacity:.72}}
+.floor.prog{border-color:rgba(242,198,109,.35)}
+.floor.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 26px -4px rgba(156,194,255,.5),0 14px 22px -12px rgba(0,0,0,.75)}
+.floor.cur .f-state{color:var(--accent)}
+.floor.lit{background:linear-gradient(180deg,#3a2f1c,#231a0e);border-color:rgba(242,198,109,.6);
+  box-shadow:0 0 30px -4px rgba(242,198,109,.4),0 14px 22px -12px rgba(0,0,0,.75)}
+.floor.lit .f-state{color:#EDBB74}
+.floor.lit::after{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,236,190,.14) 48%,transparent 62%);
+  background-size:260% 100%;animation:litSweep 4.5s linear infinite}
+@keyframes litSweep{from{background-position:130% 0}to{background-position:-130% 0}}
+.bld-ground{margin-top:16px;height:10px;border-radius:50%;width:82%;margin-inline:auto;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.55),transparent 70%)}
+.bld-test{position:relative;margin:22px auto 0;width:132px;text-align:center;cursor:pointer;
+  border:1px solid rgba(230,210,170,.2);border-radius:12px 12px 8px 8px;padding:0 0 10px;
+  background:linear-gradient(180deg,#1a2440,#0e1526);color:#F4ECDD;font-family:var(--body)}
+.bld-test .t-sign{margin:-11px auto 6px;width:fit-content;padding:2px 14px;border-radius:7px;
+  background:#EDBB74;color:#231a0e;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:2px}
+.bld-test .t-wins{display:flex;gap:5px;justify-content:center;margin:4px 0 7px}
+.bld-test .t-wins i{width:11px;height:13px;border-radius:2px;background:#0a0f1d;border:1px solid rgba(230,210,170,.15)}
+.bld-test .t-door{width:22px;height:30px;margin:0 auto;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#ffe9b8,#f2c66d);box-shadow:0 0 14px 2px rgba(242,198,109,.5)}
+.bld-test .t-lbl{margin-top:7px;font-size:11px;color:#BCAF96;line-height:1.5;padding:0 6px}
+.bld-test.beacon .t-sign{animation:beacon 1.6s ease-in-out infinite}
+@keyframes beacon{0%,100%{box-shadow:0 0 0 0 rgba(237,187,116,.65)}55%{box-shadow:0 0 0 10px rgba(237,187,116,0)}}
+.bld-toast{position:absolute;bottom:14px;inset-inline:16px;text-align:center;font-size:12.5px;color:#0A1020;
+  background:#EDBB74;border-radius:10px;padding:8px 10px;opacity:0;pointer-events:none;transition:opacity .3s;font-weight:600}
+.bld-toast.show{opacity:1}
 
 /* ================= levels — cinematic panels (full-bleed ghost type, per-level accent) ================= */
 .lvl0{--lc:#F2B441}.lvl1{--lc:#E76F51}.lvl2{--lc:#2A9D8F}.lvl3{--lc:#E63946}.lvl4{--lc:#7B61FF}.lvl5{--lc:#35B6FF}
@@ -1864,29 +1936,62 @@ function viewHome(root) {
     h('button', { type: 'button', onclick: () => { S.practice = S.practice || {tab:'skills'}; S.practice.tab = 'review'; go('practice'); } }, '🧠 مراجعة الكلمات · ' + info.due + ' مستحقة')));
 }
 
+
+/* ---------- the building: six floating floors + TEST gate ---------- */
+function buildingScene() {
+  const totalDone = Object.keys(cur.done || {}).length;
+  const placed = !!cur.start || totalDone > 0;
+  const scene = h('section', { class: 'bld-scene', 'aria-label': 'مبنى المستويات' });
+  scene.append(h('div', { class: 'bld-moon', 'aria-hidden': 'true' }));
+  scene.append(h('div', { class: 'bld-title' }, h('h2', null, 'عمارة خطوة إنجليزي'), h('p', null, '٦ أدوار من A1 لـ C2 — كل وحدة بتخلصها بتنوّر شباك')));
+  const wrap = h('div', { class: 'bld-wrap' });
+  const toast = h('div', { class: 'bld-toast', role: 'status' }, 'ادخل مبنى TEST الأول عشان يتحدد مستواك، وبعدها الأدوار هتتفتحلك');
+  CURR.slice().reverse().forEach((L, ri) => {
+    const li = CURR.length - 1 - ri;
+    const d = levelDone(L); const n = L.units.length;
+    const isStart = cur.start === L.id;
+    const st = d >= n && n > 0 ? 'lit' : (isStart ? 'cur' : (d > 0 ? 'prog' : 'dark'));
+    const wc = Math.min(n, 12);
+    const litCount = Math.round(d / Math.max(n, 1) * wc);
+    const wins = h('span', { class: 'f-wins', 'aria-hidden': 'true' });
+    for (let w = 0; w < wc; w++) wins.append(h('i', { class: 'win' + (w < litCount ? ' on' : ''), style: '--w:' + w }));
+    const f = h('button', { type: 'button', class: 'floor ' + st, style: '--i:' + ri,
+      onclick: () => {
+        if (!placed) { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2600); return; }
+        cur.start = L.id; saveCur(); S.c.open = L.id; render(true);
+      } },
+      h('span', { class: 'f-top' },
+        h('span', { class: 'f-code' }, L.code),
+        h('span', { class: 'f-name' }, L.name),
+        h('span', { class: 'f-state' }, st === 'lit' ? 'مكتمل ✦' : (isStart ? 'مستواك الحالي' : (d > 0 ? d + '/' + n : 'طافي')))),
+      wins);
+    wrap.append(f);
+  });
+  scene.append(wrap, h('div', { class: 'bld-ground', 'aria-hidden': 'true' }));
+  const test = h('button', { type: 'button', class: 'bld-test' + (placed ? '' : ' beacon'),
+    onclick: () => { S.c.place = { pos: 0, ok: {}, seen: {} }; render(true); } },
+    h('span', { class: 't-sign' }, 'TEST'),
+    h('span', { class: 't-wins' }, h('i'), h('i'), h('i')),
+    h('span', { class: 't-door' }),
+    h('span', { class: 't-lbl' }, placed ? 'اختبار تحديد المستوى — غيّر مستواك في أي وقت' : 'ادخل هنا الأول: ١٢٠ سؤال يحددوا مستواك'));
+  scene.append(test, toast);
+  return scene;
+}
+
 function viewPath(root) {
   const C = S.c;
   if (C.place) return viewPlacement(root);
   if (C.unit) return viewUnit(root);
   if (C.open) return viewLevel(root);
   const nx = nextUnit();
-  const levels = CURR.map((L, li) => {
-    const d = levelDone(L); const isStart = cur.start === L.id;
-    return h('div', { class: 'card lv lvl' + li + (isStart ? ' cur' : ''), style: 'margin-inline-start:' + (li * 8) + 'px' },
-      h('div', { class: 'lv-ghost', 'aria-hidden': 'true' }, L.code),
-      h('div', { class: 'top2' }, h('div', { class: 'code' }, L.code), h('div', { class: 'grow stack', style: '--g:2px' }, h('h3', null, L.name), h('span', { class: 'small' }, L.desc))),
-      h('div', { class: 'meta' }, h('span', null, d + ' من ' + L.units.length + ' وحدات'), isStart ? h('span', { class: 'tag' }, 'مستواك الحالي') : null),
-      prog(d, L.units.length),
-      h('button', { type: 'button', class: 'btn' + (isStart ? '' : ' ghost'), onclick: () => { cur.start = L.id; saveCur(); C.open = L.id; render(true); } }, isStart ? 'كمّل المستوى' : 'ابدأ من هنا'));
-  });
-  root.append(nucleusStage());
+
+  root.append(buildingScene());
   root.append(
     h('section', { class: 'stack', style: '--g:8px' },
       h('h1', null, 'الكتب والمراجع'),
       h('p', { class: 'lead' }, 'اتعلم من الكتب والمناهج حسب مستواك، من A1 إلى C2، وافتح الوحدات والقصص والمراجع المتخصصة.')),
     nx ? h('div', { class: 'cont' }, h('span', { class: 'small' }, 'كمّل من حيث وقفت'), h('b', { dir: 'ltr', style: 'text-align:start;font-family:var(--display);font-size:18px' }, nx.L.code + ' · ' + nx.L.units[nx.i].t), h('span', { class: 'small' }, nx.L.units[nx.i].ar),
       h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn', onclick: () => openUnit(nx.L, nx.i) }, 'كمّل', icon('arrow')))) : (cur.start ? h('div', { class: 'note' }, 'خلّصت كل الوحدات من مستواك ده لحد آخر مستوى. مبروك!') : null),
-    h('div', { class: 'cgrid' }, levels),
     extraBlock(), libraryBlock(), creditsBlock(),
     h('div', { class: 'card stack', style: '--g:8px' }, h('h3', null, 'مش عارف تبدأ من فين؟'), h('p', { class: 'small' }, '١٢٠ سؤال من A1 لـ C2 بيحددوا مستواك في حوالي ٢٠ دقيقة (تقدر تخرج في أي وقت)، وبعدها تقرر تبدأ منين.'),
       h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn ghost', onclick: () => { C.place = { pos: 0, ok: {}, seen: {} }; render(true); } }, 'اعمل اختبار تحديد المستوى'))));
@@ -2738,7 +2843,7 @@ SOURCES.push({ name: 'English all levels - Mario\'s English Maps (oskarko)', lic
 })();
 </script>
 <script>(function(){'use strict';
-const U='https://cyuubfmagyjhvvoueswx.supabase.co',K='sb_publishable_cbhcmefKQR5mPJ3cAGF-Bw__fjOWVq6';
+const U='https://cyuubfmagyjhvvoueswx.supabase.co',K='sb_publishable_cbhcmefKQR5mPJ3cAGF';
 const $=s=>document.querySelector(s),e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const sb=supabase.createClient(U,K),SITE=location.origin+location.pathname;
 const CO={EG:'مصر',SA:'السعودية',AE:'الإمارات',KW:'الكويت',QA:'قطر',BH:'البحرين',OM:'عُمان',JO:'الأردن',LB:'لبنان',PS:'فلسطين',SY:'سوريا',IQ:'العراق',YE:'اليمن',SD:'السودان',LY:'ليبيا',TN:'تونس',DZ:'الجزائر',MA:'المغرب',US:'أمريكا',GB:'بريطانيا',IN:'الهند',PK:'باكستان',TR:'تركيا',ID:'إندونيسيا',BR:'البرازيل',ES:'إسبانيا',FR:'فرنسا',DE:'ألمانيا',RU:'روسيا',CN:'الصين',JP:'اليابان',NG:'نيجيريا',XX:'دولة أخرى'};
