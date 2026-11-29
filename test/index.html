@@ -7,6 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312151F'/%3E%3Cellipse cx='32' cy='32' rx='23' ry='8.5' fill='none' stroke='%23E76F51' stroke-width='3' transform='rotate(-24 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='23' ry='8.5' fill='none' stroke='%232A9D8F' stroke-width='3' transform='rotate(52 32 32)'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23F2B441'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <style>
@@ -674,6 +675,34 @@ select{appearance:none}
 #otip{position:absolute;top:-34px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 12px var(--body);background:rgba(16,22,40,.92);padding:3px 10px;border-radius:99px;border:1px solid var(--brd);opacity:0;transition:opacity .25s;pointer-events:none}
 #orbw.say #otip{opacity:1}
 
+
+
+/* ================= 3D tower (video-realistic building) ================= */
+.bld3d{position:relative;height:560px;border-radius:26px;overflow:hidden;border:1px solid var(--brd);
+  background:linear-gradient(180deg,#8fa3c4 0%,#c9b49a 34%,#e8d3b2 46%,#3a4462 47%,#131c30 60%,#0a1020 100%)}
+.bld3d canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.bld3d .stars{position:absolute;inset:0;pointer-events:none;opacity:.9;
+  background:radial-gradient(1.5px 1.5px at 12% 60%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 32% 68%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 55% 62%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 78% 70%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 90% 58%,#fff5 50%,transparent 51%),radial-gradient(1.2px 1.2px at 44% 74%,#fff4 50%,transparent 51%)}
+.bld3d .moon{position:absolute;top:52%;inset-inline-start:12%;width:38px;height:38px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 38% 35%,#fdf6e3,#e8d9b8 60%,#c9b489 100%);box-shadow:0 0 30px 7px rgba(240,220,170,.30)}
+.bld3d .b3-title{position:absolute;top:14px;inset-inline:0;text-align:center;pointer-events:none;z-index:3}
+.bld3d .b3-title h2{margin:0;font-family:var(--display);font-size:20px;color:#0e1526;text-shadow:0 1px 0 #ffffff30}
+.bld3d .b3-title p{margin:2px 0 0;font-size:11.5px;color:#2c3a57}
+.bld3d .b3-hint{position:absolute;bottom:10px;inset-inline:0;text-align:center;font-size:11px;color:#9aa7c4;pointer-events:none;z-index:3}
+.b3-panel{position:absolute;bottom:14px;inset-inline:14px;z-index:4;display:none;
+  background:rgba(10,16,32,.86);backdrop-filter:blur(10px);border:1px solid rgba(156,194,255,.35);border-radius:16px;padding:12px 14px;color:#F4ECDD}
+.b3-panel.on{display:block;animation:b3up .35s ease}
+@keyframes b3up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.b3-panel .p-top{display:flex;align-items:baseline;gap:10px}
+.b3-panel .p-code{font-family:var(--display);font-weight:800;font-size:22px;color:#9CC2FF}
+.b3-panel .p-name{flex:1;font-size:14px}
+.b3-panel .p-x{border:0;background:none;color:#9aa7c4;font-size:18px;cursor:pointer}
+.b3-panel .p-meta{font-size:12px;color:#BCAF96;margin:4px 0 10px}
+.b3-panel .p-go{width:100%;border:0;border-radius:12px;padding:11px;font:700 15px var(--display);cursor:pointer;
+  background:linear-gradient(120deg,#9CC2FF,#EDBB74);color:#0A1020}
+.b3-toast{position:absolute;top:64px;inset-inline:18px;z-index:5;text-align:center;font-size:12.5px;font-weight:600;color:#0A1020;
+  background:#EDBB74;border-radius:10px;padding:8px 10px;opacity:0;pointer-events:none;transition:opacity .3s}
+.b3-toast.show{opacity:1}
 
 /* ================= the building — six floating floors + TEST gate ================= */
 .bld-scene{position:relative;margin:6px 0 4px;padding:26px 10px 20px;border-radius:26px;overflow:hidden;
@@ -1938,7 +1967,7 @@ function viewHome(root) {
 
 
 /* ---------- the building: six floating floors + TEST gate ---------- */
-function buildingScene() {
+function bldSceneDOM() {
   const totalDone = Object.keys(cur.done || {}).length;
   const placed = !!cur.start || totalDone > 0;
   const scene = h('section', { class: 'bld-scene', 'aria-label': 'مبنى المستويات' });
@@ -1978,6 +2007,186 @@ function buildingScene() {
   return scene;
 }
 
+
+/* ---------- realistic 3D tower (own procedural asset, Three.js) ---------- */
+function buildingScene() {
+  const wrap = h('div');
+  const totalDone = Object.keys(cur.done || {}).length;
+  const placed = !!cur.start || totalDone > 0;
+  const use3d = !!window.THREE && (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+  if (!use3d) { const d = bldSceneDOM(); wrap.append(d); return wrap; }
+  const floorsData = CURR.map((L, li) => {
+    const d = levelDone(L); const n = L.units.length;
+    const isStart = cur.start === L.id;
+    const st = d >= n && n > 0 ? 'lit' : (isStart ? 'cur' : (d > 0 ? 'wip' : 'dark'));
+    return { id: L.id, code: L.code, name: L.name, st: st, frac: d / Math.max(n, 1), d: d, n: n, li: li };
+  });
+  const box = h('section', { class: 'bld3d', 'aria-label': 'مبنى المستويات' });
+  box.append(h('div', { class: 'stars', 'aria-hidden': 'true' }), h('div', { class: 'moon', 'aria-hidden': 'true' }),
+    h('div', { class: 'b3-title' }, h('h2', null, 'عمارة خطوة إنجليزي'), h('p', null, '٦ أدوار من A1 لـ C2 — دوس على أي دور')));
+  const panel = h('div', { class: 'b3-panel' });
+  const toast = h('div', { class: 'b3-toast', role: 'status' }, 'ادخل مبنى TEST الأول عشان يتحدد مستواك، وبعدها الأدوار هتتفتحلك');
+  box.append(panel, toast, h('div', { class: 'b3-hint' }, 'لفّ العمارة بصباعك · دوس على دور يطلع قدامك'));
+  wrap.append(box);
+  setTimeout(() => b3d(box, panel, toast, floorsData, placed), 30);
+  return wrap;
+}
+
+function b3d(box, panel, toast, floorsData, placed) {
+  const W = box.clientWidth || 360, H = box.clientHeight || 560;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setSize(W, H);
+  box.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x0a1020, 55, 110);
+  const cam = new THREE.PerspectiveCamera(34, W / H, .1, 300);
+  cam.position.set(13.5, 12.5, 30);
+  const camTarget = new THREE.Vector3(0, 9.5, 0);
+  cam.lookAt(camTarget);
+
+  scene.add(new THREE.AmbientLight(0x8ba0cc, .85));
+  const sun = new THREE.DirectionalLight(0xf6d9ac, 1.5); sun.position.set(-18, 14, 10); scene.add(sun);
+  const rim = new THREE.DirectionalLight(0x9cc2ff, .9); rim.position.set(14, 20, -12); scene.add(rim);
+
+  // ground with radial fade
+  const gC = document.createElement('canvas'); gC.width = gC.height = 256;
+  const gg = gC.getContext('2d');
+  const grd = gg.createRadialGradient(128, 128, 10, 128, 128, 128);
+  grd.addColorStop(0, '#131c30'); grd.addColorStop(.55, '#0d1526'); grd.addColorStop(1, 'rgba(10,16,32,0)');
+  gg.fillStyle = grd; gg.fillRect(0, 0, 256, 256);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gC), transparent: true, depthWrite: false }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -1.4; scene.add(ground);
+
+  function slabShape(w, d, r) {
+    const s = new THREE.Shape(), x = -w / 2, y = -d / 2;
+    s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0);
+    s.lineTo(x + w, y + d - r); s.absarc(x + w - r, y + d - r, r, 0, Math.PI / 2);
+    s.lineTo(x + r, y + d); s.absarc(x + r, y + d - r, r, Math.PI / 2, Math.PI);
+    s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+    return s;
+  }
+  function winTex(frac, allLit) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+    const x = c.getContext('2d');
+    x.fillStyle = '#0c1322'; x.fillRect(0, 0, 256, 64);
+    const cols = 12, lit = allLit ? cols : Math.round(frac * cols);
+    for (let i = 0; i < cols; i++) {
+      const on = i < lit;
+      if (on) { const g2 = x.createLinearGradient(0, 8, 0, 56); g2.addColorStop(0, '#ffe9b8'); g2.addColorStop(1, '#f2c66d'); x.fillStyle = g2; }
+      else x.fillStyle = '#131c30';
+      x.fillRect(6 + i * 21, 10, 13, 44);
+    }
+    const t = new THREE.CanvasTexture(c); return t;
+  }
+
+  const tower = new THREE.Group(); scene.add(tower);
+  const floors = [];
+  const SLAB_W = 13, SLAB_D = 9.4, SLAB_T = 1.05, GAP = 3.4;
+  floorsData.forEach((F, i) => {
+    const g = new THREE.Group();
+    const geo = new THREE.ExtrudeGeometry(slabShape(SLAB_W, SLAB_D, 1.7), { depth: SLAB_T, bevelEnabled: true, bevelThickness: .22, bevelSize: .3, bevelSegments: 3, curveSegments: 10 });
+    geo.rotateX(-Math.PI / 2);
+    const slabMat = new THREE.MeshStandardMaterial({ color: F.st === 'dark' ? 0x776f60 : 0xcfc3ad, roughness: .55, metalness: .25 });
+    const slab = new THREE.Mesh(geo, slabMat); slab.position.y = -SLAB_T / 2; g.add(slab);
+    // glass band under slab
+    const glassGeo = new THREE.BoxGeometry(SLAB_W - 2.6, GAP - SLAB_T - .5, SLAB_D - 2.6);
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: 0x2a3a55, roughness: .15, metalness: .7,
+      emissive: 0xffffff, emissiveMap: winTex(F.frac, F.st === 'lit'),
+      emissiveIntensity: (F.st === 'lit') ? 1.5 : (F.st === 'cur' ? 1.25 : (F.st === 'wip' ? 1.1 : .16))
+    });
+    const glass = new THREE.Mesh(glassGeo, glassMat); glass.position.y = -(SLAB_T + (GAP - SLAB_T - .5) / 2 + .1); g.add(glass);
+    // balcony edge rail
+    const rail = new THREE.Mesh(new THREE.ExtrudeGeometry(slabShape(SLAB_W - .9, SLAB_D - .9, 1.4), { depth: .1, bevelEnabled: false, curveSegments: 8 }), new THREE.MeshStandardMaterial({ color: 0x8fa3c4, roughness: .3, metalness: .8, transparent: true, opacity: .5 }));
+    rail.geometry.rotateX(-Math.PI / 2); rail.position.y = .65; g.add(rail);
+    // selected glow frame
+    const glow = new THREE.Mesh(new THREE.ExtrudeGeometry(slabShape(SLAB_W + .5, SLAB_D + .5, 1.9), { depth: .16, bevelEnabled: false, curveSegments: 8 }),
+      new THREE.MeshBasicMaterial({ color: 0x63a8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    glow.geometry.rotateX(-Math.PI / 2); glow.position.y = .1; g.add(glow);
+    g.position.y = i * GAP + 3;
+    g.userData = { F: F, baseY: g.position.y, glow: glow, glassMat: glassMat, slabMat: slabMat, bob: Math.random() * 6.28 };
+    tower.add(g); floors.push(g);
+  });
+
+  // TEST building: small two-slab block with gold sign
+  const tb = new THREE.Group();
+  const tSlab = new THREE.Mesh(new THREE.BoxGeometry(6, .8, 5), new THREE.MeshStandardMaterial({ color: 0xcfc3ad, roughness: .55, metalness: .25 }));
+  tSlab.position.y = 3.6; tb.add(tSlab);
+  const tBase = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.2, 4.2), new THREE.MeshStandardMaterial({ color: 0x2a3a55, roughness: .2, metalness: .6, emissive: 0xf2c66d, emissiveIntensity: placed ? .25 : .8 }));
+  tBase.position.y = 1.6; tb.add(tBase);
+  const sC = document.createElement('canvas'); sC.width = 256; sC.height = 80;
+  const sc2 = sC.getContext('2d'); sc2.fillStyle = '#231a0e'; sc2.fillRect(0, 0, 256, 80);
+  sc2.font = '800 44px Cairo, sans-serif'; sc2.textAlign = 'center'; sc2.textBaseline = 'middle';
+  sc2.shadowColor = '#f2c66d'; sc2.shadowBlur = 18; sc2.fillStyle = '#ffd98f'; sc2.fillText('TEST', 128, 42);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.45), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sC), transparent: true }));
+  sign.position.set(0, 4.9, 2.3); tb.add(sign);
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.9), new THREE.MeshBasicMaterial({ color: 0xffd98f }));
+  door.position.set(0, .95, 2.11); tb.add(door);
+  tb.position.set(-8.5, -1.4, 7.5); tb.userData = { isTest: true };
+  scene.add(tb);
+
+  // interaction
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  let sel = null, downXY = null, dragDX = 0, rotY = 0, rotTarget = 0, parX = 0, parY = 0;
+  function setPointer(ev) { const r = renderer.domElement.getBoundingClientRect(); const p = ev.touches ? ev.touches[0] : ev; ptr.x = ((p.clientX - r.left) / r.width) * 2 - 1; ptr.y = -((p.clientY - r.top) / r.height) * 2 + 1; }
+  function pick(ev) { setPointer(ev); ray.setFromCamera(ptr, cam); const hits = ray.intersectObjects([tower, tb], true); if (!hits.length) return null; let o = hits[0].object; while (o && !o.userData.F && !o.userData.isTest) o = o.parent; return o; }
+  function closePanel() { panel.classList.remove('on'); if (sel) { sel.userData.sel = false; sel = null; } }
+  function openPanel(F, g) {
+    panel.innerHTML = '';
+    const stTxt = F.st === 'lit' ? 'مكتمل ✦' : (F.st === 'cur' ? 'مستواك الحالي' : (F.st === 'wip' ? F.d + ' من ' + F.n + ' وحدات' : 'لسه طافي'));
+    panel.append(
+      h('div', { class: 'p-top' }, h('span', { class: 'p-code' }, F.code), h('span', { class: 'p-name' }, 'مستوى ' + F.name), h('button', { type: 'button', class: 'p-x', onclick: closePanel }, '×')),
+      h('div', { class: 'p-meta' }, stTxt + ' · ' + (F.n) + ' وحدة'),
+      h('button', { type: 'button', class: 'p-go', onclick: () => { cur.start = F.id; saveCur(); S.c.open = F.id; render(true); } }, F.st === 'lit' ? 'راجع الدور' : (F.st === 'dark' ? 'ابدأ من هنا' : 'كمّل الدور')));
+    panel.classList.add('on');
+  }
+  renderer.domElement.addEventListener('pointerdown', ev => { downXY = [ev.clientX, ev.clientY]; dragDX = 0; });
+  renderer.domElement.addEventListener('pointermove', ev => {
+    if (downXY) { dragDX = ev.clientX - downXY[0]; rotTarget += (ev.movementX || 0) * .004; }
+    else { const r = renderer.domElement.getBoundingClientRect(); parX = ((ev.clientX - r.left) / r.width - .5); parY = ((ev.clientY - r.top) / r.height - .5); }
+  });
+  addEventListener('pointerup', ev => {
+    if (downXY === null) return;
+    const moved = Math.hypot(ev.clientX - downXY[0], ev.clientY - downXY[1]); downXY = null;
+    if (moved > 9) return;
+    const o = pick(ev);
+    if (!o) return closePanel();
+    if (o.userData.isTest) { S.c.place = { pos: 0, ok: {}, seen: {} }; render(true); return; }
+    const g = o, F = g.userData.F;
+    if (!placed) { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2600); g.userData.wig = 1; return; }
+    if (sel === g) { closePanel(); return; }
+    if (sel) sel.userData.sel = false;
+    sel = g; g.userData.sel = true; openPanel(F, g);
+  });
+
+  const clock = new THREE.Clock();
+  let alive = true;
+  const obs = new MutationObserver(() => { if (!box.isConnected) { alive = false; obs.disconnect(); renderer.dispose(); } });
+  obs.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('visibilitychange', () => { });
+  (function loop() {
+    if (!alive) return;
+    requestAnimationFrame(loop);
+    const t = clock.getElapsedTime();
+    rotY += (rotTarget - rotY) * .06;
+    tower.rotation.y = rotY + Math.sin(t * .12) * .05 + parX * .3;
+    cam.position.y = 12.5 - parY * 3; cam.lookAt(camTarget);
+    floors.forEach((g, i) => {
+      const u = g.userData;
+      let z = 0, y = u.baseY + Math.sin(t * .8 + u.bob) * .12;
+      if (u.sel) { z = 7; g.rotation.y = -tower.rotation.y * .35; } else g.rotation.y = 0;
+      g.position.z += (z - g.position.z) * .09;
+      g.position.y = y;
+      u.glow.material.opacity += (((u.sel || u.F.st === 'cur') ? .85 : 0) - u.glow.material.opacity) * .1;
+      if (u.wig) { g.position.x = Math.sin(t * 30) * .3 * u.wig; u.wig *= .94; if (u.wig < .02) { u.wig = 0; g.position.x = 0; } }
+      if (u.F.st === 'lit') u.glassMat.emissiveIntensity = 1.4 + Math.sin(t * 2 + i) * .35;
+    });
+    sign.material.opacity = placed ? 1 : (.72 + Math.sin(t * 3.2) * .28);
+    renderer.render(scene, cam);
+  })();
+}
+
 function viewPath(root) {
   const C = S.c;
   if (C.place) return viewPlacement(root);
@@ -1985,7 +2194,7 @@ function viewPath(root) {
   if (C.open) return viewLevel(root);
   const nx = nextUnit();
 
-  root.append(buildingScene());
+  root.append(buildingScene());  /* buildingScene: 3D tower with DOM fallback */
   root.append(
     h('section', { class: 'stack', style: '--g:8px' },
       h('h1', null, 'الكتب والمراجع'),
