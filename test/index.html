@@ -2040,8 +2040,8 @@ function b3d(box, panel, toast, floorsData, placed) {
   box.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x0a1020, 55, 110);
-  const cam = new THREE.PerspectiveCamera(34, W / H, .1, 300);
-  cam.position.set(13.5, 12.5, 30);
+  const cam = new THREE.PerspectiveCamera(37, W / H, .1, 300);
+  cam.position.set(16, 13, 40);
   const camTarget = new THREE.Vector3(0, 9.5, 0);
   cam.lookAt(camTarget);
 
@@ -2075,7 +2075,7 @@ function b3d(box, panel, toast, floorsData, placed) {
       const on = i < lit;
       if (on) { const g2 = x.createLinearGradient(0, 8, 0, 56); g2.addColorStop(0, '#ffe9b8'); g2.addColorStop(1, '#f2c66d'); x.fillStyle = g2; }
       else x.fillStyle = '#131c30';
-      x.fillRect(6 + i * 21, 10, 13, 44);
+      x.fillRect(7 + i * 21, 20, 12, 30);
     }
     const t = new THREE.CanvasTexture(c); return t;
   }
@@ -2123,7 +2123,7 @@ function b3d(box, panel, toast, floorsData, placed) {
   sign.position.set(0, 4.9, 2.3); tb.add(sign);
   const door = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.9), new THREE.MeshBasicMaterial({ color: 0xffd98f }));
   door.position.set(0, .95, 2.11); tb.add(door);
-  tb.position.set(-8.5, -1.4, 7.5); tb.userData = { isTest: true };
+  tb.position.set(-7.6, -1.4, 8.5); tb.userData = { isTest: true };
   scene.add(tb);
 
   // interaction
@@ -2170,7 +2170,7 @@ function b3d(box, panel, toast, floorsData, placed) {
     requestAnimationFrame(loop);
     const t = clock.getElapsedTime();
     rotY += (rotTarget - rotY) * .06;
-    tower.rotation.y = rotY + Math.sin(t * .12) * .05 + parX * .3;
+    tower.position.x = 1.2; tower.rotation.y = rotY + Math.sin(t * .12) * .05 + parX * .3;
     cam.position.y = 12.5 - parY * 3; cam.lookAt(camTarget);
     floors.forEach((g, i) => {
       const u = g.userData;
