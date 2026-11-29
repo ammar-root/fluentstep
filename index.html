@@ -130,7 +130,7 @@ img{max-width:100%}
   padding:12px 16px;display:flex;flex-direction:column;gap:12px;
 }
 .top{display:flex;align-items:center;gap:12px}
-.brand{display:flex;align-items:center;gap:11px;flex:1 1 0;min-width:0}
+.brand{display:flex;align-items:center;gap:11px;flex:1 1 0;min-width:0;overflow:hidden}
 .mark{
   flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
   background:var(--grad);color:#fff;
@@ -162,10 +162,13 @@ main{padding-top:26px;display:flex;flex-direction:column;gap:26px;min-height:60v
 @media(max-width:720px){
   .bar{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--bg) 78%,transparent)}
   .tabs{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));inset-inline:14px;z-index:45;
-    background:color-mix(in srgb,var(--bg) 52%,transparent);
-    
+    background:color-mix(in srgb,var(--bg) 88%,transparent);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    overflow-x:auto;scrollbar-width:none;
     box-shadow:0 18px 50px -14px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.08)}
-  .tabs button{padding:11px 6px;font-size:12.5px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{padding:10px 9px;font-size:11px;white-space:nowrap;flex:1 0 auto}
+  .wrap{padding-bottom:175px}
 }
 
 /* ================= glass system ================= */
@@ -290,8 +293,13 @@ select{appearance:none}
   .welcome-copy{padding:24px 20px;gap:14px}
   .welcome-copy h1{font-size:clamp(34px,10.5vw,46px)}
   .welcome-btn{padding:14px 28px;font-size:16px}
-  .brand b{font-size:16.5px}
-  .brand small{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  .brand b{font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .brand small{display:none}
+  .brand>div:last-child{min-width:0;overflow:hidden}
+  .stats .chip{padding:4px 8px;font-size:10.5px;gap:3px}
+  .top{gap:6px}
+  .mark{width:36px;height:36px;border-radius:11px}
+  .burger{width:36px;height:36px}
   .bar{padding:10px 12px;gap:10px}
 }
 
@@ -689,6 +697,8 @@ select{appearance:none}
 .ag-num.pop{transform:scale(1.07)}
 .ag-unit{color:var(--mut);font-size:15px;margin-top:-8px}
 .ag-ruler{position:relative;width:100%;direction:ltr}
+::-webkit-scrollbar{width:0;height:0}
+html{scrollbar-width:none}
 .ag-scroll{overflow-x:auto;scrollbar-width:none;cursor:grab;padding:30px 0 4px}
 .ag-scroll::-webkit-scrollbar{display:none}
 .ag-track{display:flex;align-items:flex-end;width:max-content}
@@ -779,8 +789,10 @@ const dayKey = (d = new Date()) => d.getFullYear() + '-' + (d.getMonth() + 1) + 
 function addXp(n) {
   const today = dayKey(); const y = new Date(); y.setDate(y.getDate() - 1);
   if (pr.last !== today) { pr.streak = pr.last === dayKey(y) ? pr.streak + 1 : 1; pr.last = today; }
-  pr.xp += n; store.set('prog', pr); updateStats();
+  pr.xp += n; store.set('prog', pr); updateStats(); try { window.__khotwaXpSync && window.__khotwaXpSync(pr.xp); } catch (_) {}
 }
+window.__khotwaXpGet = function () { return pr.xp; };
+window.__khotwaXpSet = function (n) { if (typeof n === 'number' && n > pr.xp) { pr.xp = n; store.set('prog', pr); updateStats(); } };
 function updateStats() {
   const s = document.getElementById('stStreak'), x = document.getElementById('stXp');
   const alive = pr.last === dayKey() || (() => { const y = new Date(); y.setDate(y.getDate() - 1); return pr.last === dayKey(y); })();
@@ -1185,12 +1197,12 @@ const MODES = [
 const LEVELS = { easy: ['سهل', 'A2 (very simple sentences, common words)'], mid: ['متوسط', 'B1 (clear and straightforward)'], hard: ['متقدم', 'B2 (academic but readable)'] };
 const TYPE_AR = { mcq: 'اختيار من متعدد', tf: 'صح أو غلط', fill: 'أكمل', short: 'إجابة قصيرة' };
 const ERR = {
-  not_granted: 'لازم توافق على استخدام Claude عشان نعمل الامتحان. اضغط "اعمل الامتحان" تاني ووافق.',
-  sampling_disabled: 'Claude مش متاح في حسابك الحالي.',
+  not_granted: 'لازم توافق على استخدام خدمة إنشاء الامتحانات عشان نكمل. اضغط "اعمل الامتحان" تاني ووافق.',
+  sampling_disabled: 'خدمة إنشاء الامتحانات مش متاحة في حسابك الحالي.',
   rate_limited: 'وصلت للحد المسموح دلوقتي. استنى شوية وجرّب تاني.',
-  session_expired: 'سجّل دخولك على Claude تاني وبعدين جرّب.',
+  session_expired: 'جلسة الخدمة انتهت. حدّث الصفحة وجرّب تاني.',
   image_rejected: 'إحدى الصور مش مقبولة (حجم كبير أو نوع مش مدعوم). جرّب صورة تانية.',
-  refused: 'Claude مقدرش يعمل امتحان من الملف ده. جرّب جزء تاني منه.',
+  refused: 'الخدمة مقدرتش تعمل امتحان من الملف ده. جرّب جزء تاني منه.',
   invalid_json: 'الرد جه ناقص. اضغط "اعمل الامتحان" تاني، أو قلّل عدد الأسئلة.',
   prompt_too_large: 'الملف كبير. حدد صفحات أقل.',
   empty_completion: 'مجاش رد. جرّب تاني بعدد أسئلة أقل.',
@@ -1292,7 +1304,7 @@ async function generate() {
     let imgs = [];
     if (hasImgFile) imgs = await gatherImages();
     if (hasImgFile && !imgs.length && text.length < 200) throw { code: 'images_unavailable' };
-    E.stage = 'Claude بيكتب الأسئلة…'; refreshBusy();
+    E.stage = 'بنكتب الأسئلة…'; refreshBusy();
     const prompt = buildPrompt(text, imgs.length, cut, one);
     const opt = { signal: ctl.signal, cache: false, onText: ({ text: t }) => { E.chars = t.length; refreshBusy(); } };
     if (imgs.length) opt.images = imgs;
@@ -1374,9 +1386,18 @@ function viewExam(root) {
     settings.append(h('p', { class: 'small' }, 'هنحوّل كل أسئلة الامتحان بنفس الترتيب والنوع.'));
   }
 
-  const warn = SAMPLE === null ? h('div', { class: 'note' }, 'عمل الامتحانات من الملفات بيشتغل لما تفتح الصفحة من حساب Claude. التمرين والامتحان التجريبي شغالين عادي.') : null;
+  const warn = SAMPLE === null ? h('div', { class: 'note' }, 'ميزة تحويل الملفات لامتحانات لسه جاية قريب. الامتحان التجريبي وامتحانات الوحدات شغالة دلوقتي.') : null;
   const err = E.err ? h('div', { class: 'note err', role: 'alert' }, E.err) : null;
 
+  if (SAMPLE === null) {
+    root.append(
+      h('section', { class: 'stack', style: '--g:8px' },
+        h('h1', null, 'الامتحانات'),
+        h('p', { class: 'lead' }, 'اختبر نفسك وراجع فهمك. الامتحانات المرتبطة بالفيديوهات والوحدات هتلاقيها داخل محتواها.')),
+      warn, err,
+      h('button', { type: 'button', class: 'btn ghost block', onclick: () => openExam(DEMO) }, 'جرّب امتحان تجريبي من غير ملف'));
+    return;
+  }
   root.append(
     h('section', { class: 'stack', style: '--g:8px' },
       h('h1', null, 'الامتحانات'),
@@ -1992,7 +2013,7 @@ function ytEmbed(y) { return y.list && !y.video ? 'https://www.youtube-nocookie.
 function sentencesOf(text) { return text.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(s => { const w = s.split(' ').length; return w >= 5 && w <= 26 && /^[A-Za-z]/.test(s); }); }
 function localQuiz(title, text) {
   const qs = []; for (const s of shuf(sentencesOf(text)).slice(0, 12)) { const f = makeFill([s, ''], [], false); if (f) { f.q_ar = ''; qs.push(f); } }
-  return { id: 'x' + Date.now().toString(36), mode: 'lecture', created: Date.now(), language: 'en', title: title, title_ar: '', summary_ar: 'اختبار سريع من ملاحظاتك. لو عايز أسئلة صح وغلط واختيار من متعدد افتح الصفحة من حساب Claude.', vocab: [], sentences: [], questions: qs };
+  return { id: 'x' + Date.now().toString(36), mode: 'lecture', created: Date.now(), language: 'en', title: title, title_ar: '', summary_ar: 'اختبار سريع من ملاحظاتك.', vocab: [], sentences: [], questions: qs };
 }
 async function quizFromNotes(title, text, count) {
   if (!SAMPLE) return localQuiz(title, text);
@@ -2243,7 +2264,7 @@ function viewSkills(root) {
   root.append(h('section', { class: 'stack', style: '--g:8px' }, h('h1', null, 'اكتب وتكلم'), h('p', { class: 'lead' }, 'اكتب نص وخد تقييم بدرجة وتصحيح بالعربي، أو اتكلم مع مدرس محادثة بيصحّحلك كل رد.')),
     seg([['write', 'الكتابة'], ['speak', 'المحادثة']], K.tab, (k) => { K.tab = k; render(false); }, 'القسم'),
     h('div', { class: 'fld' }, h('span', { class: 'lb' }, 'مستواك'), seg(LV3, K.lv, (k) => { if (k !== K.lv) { K.lv = k; K.ti = 0; K.res = null; K.text = ''; S.k.chat = { turns: [], busy: false, err: '', ctl: null, draft: '' }; } render(false); }, 'المستوى')));
-  if (SAMPLE === null) root.append(h('div', { class: 'note' }, 'التقييم والمحادثة بيشتغلوا لما تفتح الصفحة من حساب Claude.'));
+  if (SAMPLE === null) { root.append(h('div', { class: 'note' }, 'التقييم الذكي للكتابة والمحادثة لسه جايين قريب.')); return; }
   if (K.tab === 'write') writeUI(root); else speakUI(root);
 }
 
@@ -2260,7 +2281,7 @@ function writeUI(root) {
   if (K.res) {
     const R = K.res; const CR = [['task', 'الإجابة على المطلوب'], ['coherence', 'ترتيب الأفكار والربط'], ['vocab', 'المفردات'], ['grammar', 'القواعد']];
     const crit = h('div', null); CR.forEach(([k, t]) => crit.append(h('div', { class: 'crit' }, h('span', { class: 'n' }, String(R.criteria[k].score)), h('div', { class: 'stack', style: '--g:2px' }, h('b', null, t), h('span', { class: 'small' }, R.criteria[k].note)))));
-    root.append(h('div', { class: 'card stack' }, h('span', { class: 'small' }, 'درجتك التقريبية'), h('div', { class: 'band' }, R.band.toFixed(1)), h('span', { class: 'small' }, 'من ٩. التقييم من Claude للتدريب، مش رسمي.'), crit));
+    root.append(h('div', { class: 'card stack' }, h('span', { class: 'small' }, 'درجتك التقريبية'), h('div', { class: 'band' }, R.band.toFixed(1)), h('span', { class: 'small' }, 'من ٩. تقييم تلقائي للتدريب، مش رسمي.'), crit));
     if (R.strengths) root.append(h('div', { class: 'card stack', style: '--g:6px' }, h('h3', null, 'نقاط القوة'), h('p', null, R.strengths)));
     if (R.mistakes.length) { const l = h('div', { class: 'stack', style: '--g:8px' }); R.mistakes.forEach(m => l.append(h('div', { class: 'mis' }, h('span', { class: 'w' }, m.wrong), h('span', { class: 'r' }, m.right), h('span', { class: 'small' }, m.why)))); root.append(h('div', { class: 'card stack' }, h('h3', null, 'أهم الأخطاء'), l)); }
     if (R.improved) root.append(h('div', { class: 'card stack' }, h('h3', null, 'النسخة المصحّحة'), h('div', { class: 'model', lang: 'en', style: 'white-space:pre-wrap' }, R.improved), tts.ok ? h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn ghost sm', onclick: () => tts.say(R.improved, 0.9) }, icon('speaker'), 'اسمعها')) : null));
@@ -2736,11 +2757,14 @@ if($('#af'))$('#af').onclick=async()=>{keep();const em=mail();if(!em)return say(
 el.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',ev=>{if(ev.key=='Enter'){const b=$('#ag');b&&b.click()}}))}
 sb.auth.onAuthStateChange((ev,ses)=>{if(ev=='PASSWORD_RECOVERY'){A.mode='rec';X.rec=1;drawAuth();return}if(ev=='SIGNED_OUT'&&X.u){location.reload();return}if(ses&&ses.user&&!X.booting&&!X.rec)setTimeout(()=>boot(ses.user),0)});
 sb.auth.getSession().then(({data})=>{if(!data.session)drawAuth()});
+/* مزامنة نقاط المتصدرين: جسر من سكريبت الواجهة */
+window.__khotwaXpSync=function(xp){try{if(!X.u||!X.p||!X.p.id)return;clearTimeout(window.__xs_t);window.__xs_t=setTimeout(()=>{sb.from('profiles').select('xp').eq('id',X.p.id).maybeSingle().then(({data})=>{const remote=(data&&data.xp)||0;if(xp>remote){sb.from('profiles').update({xp}).eq('id',X.p.id).then(()=>{})}else if(remote>xp){window.__khotwaXpSet&&window.__khotwaXpSet(remote)}})},1200)}catch(_){}};
 async function boot(u){if(X.booting)return;X.booting=true;X.u=u;
 let _e=null,{data:p,error:_e1}=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();_e=_e1;for(let _i=0;!p&&_i<3;_i++){await new Promise(r=>setTimeout(r,900));const _r=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();p=_r.data;_e=_r.error}
 try{localStorage.removeItem('khotwa:debug:boot')}catch(_){}
 X.p=p||{id:u.id,email:u.email,display_name:(u.email||'').split('@')[0],role:'user',plan:'none',credits:0,country:null};
 window.__KP='khotwa:'+u.id+':';window.__KU={name:X.p.display_name};
+try{window.__khotwaXpSet&&window.__khotwaXpSet((X.p&&X.p.xp)||0)}catch(_){}
 const{data:st}=await sb.from('user_state').select('data').eq('user_id',u.id).maybeSingle();X.rem=(st&&st.data)||{};
 Object.keys(X.rem).forEach(k=>{try{localStorage.setItem(window.__KP+k,JSON.stringify(X.rem[k]))}catch(_){}});
 $('#auth').hidden=true;buildUI();window.__khotwaStart();route();orbInit()}
@@ -2749,7 +2773,7 @@ const isAdm=()=>X.p&&['admin','owner'].includes(X.p.role);
 function buildUI(){const top=document.querySelector('.top');const b=document.createElement('button');b.className='burger';b.setAttribute('aria-label','القائمة');b.innerHTML='<i></i><i></i><i></i>';b.onclick=()=>drw(1);top.prepend(b);
 $('#shade').onclick=()=>drw(0);addEventListener('hashchange',route);nav()}
 function drw(o){$('#drw').classList.toggle('on',!!o);$('#shade').classList.toggle('on',!!o)}
-function nav(){const h=location.hash||'#home',it=[['#home','🏠 الرئيسية'],['#playlists','🎬 الفيديوهات والكورسات'],['#path','📚 المكتبة والمستويات'],['#exam','📝 الاختبارات'],['#practice','⌨️ التدريب'],['#me','📈 تقدمي'],'—',['#courses','🌍 كورسات حسب بلدك'],['#refs','🪜 مراجع كل مستوى'],['#assistant','💧 المساعد الشخصي المتنقل'],['#plans','💎 الباقات والاشتراكات'],['#account','👤 حسابي']];if(isAdm())it.push(['#admin','🛠 لوحة الأدمن']);
+function nav(){const h=location.hash||'#home',it=[['#home','🏠 الرئيسية'],['#playlists','🎬 الفيديوهات والكورسات'],['#path','📚 المكتبة والمستويات'],['#exam','📝 الاختبارات'],['#practice','⌨️ التدريب'],['#me','📈 تقدمي'],['#leaderboard','🏆 المتصدرون'],'—',['#courses','🌍 كورسات حسب بلدك'],['#refs','🪜 مراجع كل مستوى'],['#assistant','💧 المساعد الشخصي المتنقل'],['#plans','💎 الباقات والاشتراكات'],['#account','👤 حسابي']];if(isAdm())it.push(['#admin','🛠 لوحة الأدمن']);
 $('#drw').innerHTML='<div class="who"><b>'+e(X.p&&X.p.display_name)+'</b><span class="mut">'+e(X.p&&X.p.email)+' · '+e(X.p&&X.p.plan=='none'?'مجاني':X.p&&X.p.plan)+'</span></div>'+it.map(i=>i=='—'?'<div class="hd">المنصة</div>':'<a data-h="'+i[0]+'" class="'+(h==i[0]?'on':'')+'">'+i[1]+'</a>').join('')+'<a data-h="out">🚪 تسجيل الخروج</a><div class="thm">'+['aurora','sunset','mint','pearl','espresso'].map(t=>'<button data-t="'+t+'" class="'+(document.documentElement.dataset.theme==t?'on':'')+'" aria-label="'+t+'"></button>').join('')+'</div>';
 $('#drw').querySelectorAll('a').forEach(a=>a.onclick=async()=>{drw(0);if(a.dataset.h=='out'){await sb.auth.signOut();location.reload();return}location.hash=a.dataset.h});
 $('#drw').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.t;try{localStorage.setItem('kh_theme',b.dataset.t)}catch(_){}ca=col();nav()})}
@@ -2776,6 +2800,16 @@ PG.refs=async x=>{x.innerHTML=hd('مراجع كل مستوى')+'<div class="gl">
 const draw=()=>{x.innerHTML=hd('مراجع كل مستوى')+'<p class="mut">اطلع السلم خطوة خطوة. خلّص مرجع المستوى وعلّم عليه، وبعدها اطلع للي بعده.</p>'+LV.map((l,i)=>{const R=all.filter(r=>r.level==l),pl=R.filter(r=>r.kind=='youtube_playlist'),ot=R.filter(r=>r.kind!='youtube_playlist');
 return '<div class="stair '+(dn[l]?'done':'')+'" data-n="'+(i+1)+'"><div class="gl"><h2>مستوى '+l+'</h2><p class="mut">بعد المستوى ده تقدر: '+e(CAN[l])+'</p>'+(ot.length?'<div class="grid3">'+ot.map(card).join('')+'</div>':'')+(pl.length?'<p class="mut" style="margin:10px 0 4px">'+pl.length+' قائمة تشغيل لهذا المستوى</p><div class="grid3">'+pl.slice(0,3).map(card).join('')+'</div>'+(pl.length>3?'<p><a class="lnk" href="#courses">كل قوائم '+l+'…</a></p>':''):'')+(R.length?'':'<p class="mut">هنضيف مراجع لهذا المستوى.</p>')+'<div style="display:flex;gap:8px;margin-top:10px"><a class="go" href="#path">ابدأ منهج '+l+'</a><button class="gbtn sm" data-d="'+l+'">'+(dn[l]?'↩︎ إلغاء التعليم':'✓ خلّصت المستوى')+'</button></div></div></div>'}).join('');
 x.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dn[b.dataset.d]=!dn[b.dataset.d];LS.s('x_done',dn);draw()})};draw()};
+PG.leaderboard=async x=>{x.innerHTML=hd('المتصدرون')+'<div class="gl">جاري التحميل…</div>';
+let data=null,error=null;
+try{let tok=K;try{const t=JSON.parse(localStorage.getItem('sb-'+U.split('//')[1].split('.')[0]+'-auth-token'));if(t&&t.access_token)tok=t.access_token}catch(_){}
+const r=await fetch(U+'/rest/v1/rpc/leaderboard',{method:'POST',headers:{'apikey':K,'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({limit_n:50})});
+if(r.ok){data=await r.json()}else{error={message:'HTTP '+r.status}}}catch(e2){error=e2}
+if(error){try{const a=document.querySelector('a[href="#leaderboard"]');if(a)a.style.display='none'}catch(_){}x.innerHTML=hd('المتصدرون')+'<div class="gl err2">ميزة المتصدرين مش متفعّلة على السيرفر ده لسه. ('+e(error.message)+')</div>';return}
+const rows=data||[],me=X.u&&X.u.id,mine=rows.find(r=>r.id===me),medal=i=>i==0?'🥇':i==1?'🥈':i==2?'🥉':'#'+(i+1),con=k=>k&&CO[k]?CO[k]:'';
+x.innerHTML=hd('المتصدرون')
++'<div class="gl" style="margin-bottom:12px"><h3>🏆 نقاطك: '+((window.__khotwaXpGet&&window.__khotwaXpGet())||0)+'</h3><p class="mut">'+(mine?'ترتيبك رقم '+mine.rank+' بين '+rows.length+' متعلم.':'كمّل تدريب واختبارات عشان تدخل الترتيب.')+' النقاط بتتجمع من الاختبارات والتدريب والمراجعة، وتتحفظ في حسابك.</p></div>'
++'<div class="gl">'+(rows.length?rows.map((r,i)=>'<div class="urow">'+'<div><b style="min-width:46px;display:inline-block">'+medal(i)+'</b>'+(r.id===me?'<b>':'')+e(r.display_name||'متعلم')+(r.id===me?'</b> <span class="tg2">أنت</span>':'')+(con(r.country)?' <span class="mut">· '+e(con(r.country))+'</span>':'')+'</div><div class="r"><b>'+r.xp+'</b> <span class="mut">نقطة</span></div></div>').join(''):'<p class="mut">لسه مفيش نقاط متسجلة. كن أول واحد يدخل الترتيب!</p>')+'</div>'};
 PG.admin=async x=>{if(!isAdm()){location.hash='#home';return}x.innerHTML=hd('لوحة الأدمن')+'<div class="gl">جاري التحميل…</div>';
 const[{data:us},{data:cs}]=await Promise.all([sb.from('profiles').select('*').order('created_at'),sb.from('courses').select('*').order('created_at',{ascending:false})]),own=X.p.role=='owner';let msg='';
 const draw=()=>{const cn='<option value="">إنجليزي / كل الدول</option><option value="AR">شرح عربي (كل العرب)</option>'+Object.entries(CO).map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('');
