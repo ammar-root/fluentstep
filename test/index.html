@@ -709,7 +709,7 @@ select{appearance:none}
 .floor .win.on{background:linear-gradient(180deg,#ffe9b8,#f2c66d);border-color:#f2c66d;
   box-shadow:0 0 10px 1px rgba(242,198,109,.55);animation:winTwinkle 3.4s ease-in-out infinite;animation-delay:calc(var(--w)*-.4s)}
 @keyframes winTwinkle{0%,100%{opacity:1}50%{opacity:.72}}
-.floor.prog{border-color:rgba(242,198,109,.35)}
+.floor.wip{border-color:rgba(242,198,109,.35)}
 .floor.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 26px -4px rgba(156,194,255,.5),0 14px 22px -12px rgba(0,0,0,.75)}
 .floor.cur .f-state{color:var(--accent)}
 .floor.lit{background:linear-gradient(180deg,#3a2f1c,#231a0e);border-color:rgba(242,198,109,.6);
@@ -1950,7 +1950,7 @@ function buildingScene() {
     const li = CURR.length - 1 - ri;
     const d = levelDone(L); const n = L.units.length;
     const isStart = cur.start === L.id;
-    const st = d >= n && n > 0 ? 'lit' : (isStart ? 'cur' : (d > 0 ? 'prog' : 'dark'));
+    const st = d >= n && n > 0 ? 'lit' : (isStart ? 'cur' : (d > 0 ? 'wip' : 'dark'));
     const wc = Math.min(n, 12);
     const litCount = Math.round(d / Math.max(n, 1) * wc);
     const wins = h('span', { class: 'f-wins', 'aria-hidden': 'true' });
