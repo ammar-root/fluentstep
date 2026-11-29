@@ -892,6 +892,38 @@ const main = document.getElementById('main');
 
 (async () => {
   try { SAMPLE = window.claude ? await window.claude.use('sample') : null; } catch (e) { SAMPLE = null; }
+  if (!SAMPLE) {
+    // مسار مجاني بدون مفاتيح: خدمة نصوص مفتوحة — نفس واجهة SAMPLE.json
+    SAMPLE = {
+      limits: async () => null,
+      json: async (prompt, opt = {}) => {
+        if (opt.images && opt.images.length) throw { code: 'images_unavailable' };
+        let r;
+        try {
+          r = await fetch('https://text.pollinations.ai/openai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: opt.signal,
+            body: JSON.stringify({ model: 'openai', jsonMode: true, messages: [
+              { role: 'system', content: 'You are an English-teaching assistant inside an Arabic learning app. Reply with valid JSON only, no markdown fences, no commentary.' },
+              { role: 'user', content: prompt }
+            ] })
+          });
+        } catch (e) { if (e && e.name === 'AbortError') throw e; throw { code: 'upstream_error' }; }
+        if (r.status === 429) throw { code: 'rate_limited' };
+        if (!r.ok) throw { code: 'upstream_error' };
+        let j; try { j = await r.json(); } catch (e) { throw { code: 'upstream_error' }; }
+        const t = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+        let data = null;
+        try { data = JSON.parse(t); } catch (e) {
+          const m = t.match(/\{[\s\S]*\}/);
+          if (m) { try { data = JSON.parse(m[0]); } catch (e2) { data = null; } }
+        }
+        if (data == null) throw { code: 'invalid_json' };
+        return data;
+      }
+    };
+  }
   if (SAMPLE) { try { LIM = await SAMPLE.limits(); } catch (e) { LIM = null; } }
   try { DL = window.claude ? await window.claude.use('downloads') : null; } catch (e) { DL = null; }
   try { DIC = window.claude ? await window.claude.use('dictation') : null; } catch (e) { DIC = null; }
