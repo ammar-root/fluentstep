@@ -779,22 +779,9 @@ const dayKey = (d = new Date()) => d.getFullYear() + '-' + (d.getMonth() + 1) + 
 function addXp(n) {
   const today = dayKey(); const y = new Date(); y.setDate(y.getDate() - 1);
   if (pr.last !== today) { pr.streak = pr.last === dayKey(y) ? pr.streak + 1 : 1; pr.last = today; }
-  pr.xp += n; store.set('prog', pr); updateStats(); syncXp();
+  pr.xp += n; store.set('prog', pr); updateStats(); try { window.__khotwaXpSync && window.__khotwaXpSync(pr.xp); } catch (_) {}
 }
-/* مزامنة النقاط مع الملف الشخصي (المتصدرين) — أفضل جهد، بدون تعطيل */
-function syncXp() {
-  try {
-    if (typeof sb === 'undefined' || !window.X || !X.p || !X.p.id) return;
-    clearTimeout(syncXp._t);
-    syncXp._t = setTimeout(() => {
-      sb.from('profiles').select('xp').eq('id', X.p.id).maybeSingle().then(({ data }) => {
-        const remote = (data && data.xp) || 0;
-        if (pr.xp > remote) sb.from('profiles').update({ xp: pr.xp }).eq('id', X.p.id).then(() => {});
-        else if (remote > pr.xp) { pr.xp = remote; store.set('prog', pr); updateStats(); }
-      });
-    }, 1200);
-  } catch (_) {}
-}
+window.__khotwaXpSet = function (n) { if (typeof n === 'number' && n > pr.xp) { pr.xp = n; store.set('prog', pr); updateStats(); } };
 function updateStats() {
   const s = document.getElementById('stStreak'), x = document.getElementById('stXp');
   const alive = pr.last === dayKey() || (() => { const y = new Date(); y.setDate(y.getDate() - 1); return pr.last === dayKey(y); })();
@@ -2750,12 +2737,14 @@ if($('#af'))$('#af').onclick=async()=>{keep();const em=mail();if(!em)return say(
 el.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',ev=>{if(ev.key=='Enter'){const b=$('#ag');b&&b.click()}}))}
 sb.auth.onAuthStateChange((ev,ses)=>{if(ev=='PASSWORD_RECOVERY'){A.mode='rec';X.rec=1;drawAuth();return}if(ev=='SIGNED_OUT'&&X.u){location.reload();return}if(ses&&ses.user&&!X.booting&&!X.rec)setTimeout(()=>boot(ses.user),0)});
 sb.auth.getSession().then(({data})=>{if(!data.session)drawAuth()});
+/* مزامنة نقاط المتصدرين: جسر من سكريبت الواجهة */
+window.__khotwaXpSync=function(xp){try{if(!X.u||!X.p||!X.p.id)return;clearTimeout(window.__xs_t);window.__xs_t=setTimeout(()=>{sb.from('profiles').select('xp').eq('id',X.p.id).maybeSingle().then(({data})=>{const remote=(data&&data.xp)||0;if(xp>remote){sb.from('profiles').update({xp}).eq('id',X.p.id).then(()=>{})}else if(remote>xp){window.__khotwaXpSet&&window.__khotwaXpSet(remote)}})},1200)}catch(_){}};
 async function boot(u){if(X.booting)return;X.booting=true;X.u=u;
 let _e=null,{data:p,error:_e1}=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();_e=_e1;for(let _i=0;!p&&_i<3;_i++){await new Promise(r=>setTimeout(r,900));const _r=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();p=_r.data;_e=_r.error}
 try{localStorage.removeItem('khotwa:debug:boot')}catch(_){}
 X.p=p||{id:u.id,email:u.email,display_name:(u.email||'').split('@')[0],role:'user',plan:'none',credits:0,country:null};
 window.__KP='khotwa:'+u.id+':';window.__KU={name:X.p.display_name};
-if(X.p&&typeof X.p.xp==='number'&&X.p.xp>pr.xp){pr.xp=X.p.xp;try{store.set('prog',pr);updateStats()}catch(_){}}
+try{window.__khotwaXpSet&&window.__khotwaXpSet((X.p&&X.p.xp)||0)}catch(_){}
 const{data:st}=await sb.from('user_state').select('data').eq('user_id',u.id).maybeSingle();X.rem=(st&&st.data)||{};
 Object.keys(X.rem).forEach(k=>{try{localStorage.setItem(window.__KP+k,JSON.stringify(X.rem[k]))}catch(_){}});
 $('#auth').hidden=true;buildUI();window.__khotwaStart();route();orbInit()}
