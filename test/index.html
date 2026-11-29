@@ -2781,7 +2781,10 @@ const draw=()=>{x.innerHTML=hd('مراجع كل مستوى')+'<p class="mut">ا�
 return '<div class="stair '+(dn[l]?'done':'')+'" data-n="'+(i+1)+'"><div class="gl"><h2>مستوى '+l+'</h2><p class="mut">بعد المستوى ده تقدر: '+e(CAN[l])+'</p>'+(ot.length?'<div class="grid3">'+ot.map(card).join('')+'</div>':'')+(pl.length?'<p class="mut" style="margin:10px 0 4px">'+pl.length+' قائمة تشغيل لهذا المستوى</p><div class="grid3">'+pl.slice(0,3).map(card).join('')+'</div>'+(pl.length>3?'<p><a class="lnk" href="#courses">كل قوائم '+l+'…</a></p>':''):'')+(R.length?'':'<p class="mut">هنضيف مراجع لهذا المستوى.</p>')+'<div style="display:flex;gap:8px;margin-top:10px"><a class="go" href="#path">ابدأ منهج '+l+'</a><button class="gbtn sm" data-d="'+l+'">'+(dn[l]?'↩︎ إلغاء التعليم':'✓ خلّصت المستوى')+'</button></div></div></div>'}).join('');
 x.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dn[b.dataset.d]=!dn[b.dataset.d];LS.s('x_done',dn);draw()})};draw()};
 PG.leaderboard=async x=>{x.innerHTML=hd('المتصدرون')+'<div class="gl">جاري التحميل…</div>';
-const{data,error}=await sb.rpc('leaderboard',{limit_n:50});
+let data=null,error=null;
+try{let tok=K;try{const t=JSON.parse(localStorage.getItem('sb-'+U.split('//')[1].split('.')[0]+'-auth-token'));if(t&&t.access_token)tok=t.access_token}catch(_){}
+const r=await fetch(U+'/rest/v1/rpc/leaderboard',{method:'POST',headers:{'apikey':K,'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({limit_n:50})});
+if(r.ok){data=await r.json()}else{error={message:'HTTP '+r.status}}}catch(e2){error=e2}
 if(error){x.innerHTML=hd('المتصدرون')+'<div class="gl err2">ميزة المتصدرين مش متفعّلة على السيرفر ده لسه. ('+e(error.message)+')</div>';return}
 const rows=data||[],me=X.u&&X.u.id,mine=rows.find(r=>r.id===me),medal=i=>i==0?'🥇':i==1?'🥈':i==2?'🥉':'#'+(i+1),con=k=>k&&CO[k]?CO[k]:'';
 x.innerHTML=hd('المتصدرون')
