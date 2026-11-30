@@ -712,6 +712,11 @@ button.go{cursor:pointer;border:0;font:inherit}
 
 /* ================= photoreal image tower ================= */
 .bimg{padding:6px 0 4px}
+.bimg-scroll{position:relative;height:270vh}
+.bimg-sticky{position:sticky;top:72px;min-height:calc(100vh - 72px);display:flex;flex-direction:column;justify-content:center}
+.bimg-scroll.flat{height:auto}
+.bimg-sticky.flat{position:static;min-height:0}
+.bimg-band{will-change:transform}
 .bimg-head{text-align:center;padding:10px 16px 2px}
 .bimg-head h2{margin:0;display:inline-block;font-family:var(--display);font-size:19px;color:#13203a;
   background:rgba(244,236,221,.85);padding:4px 18px;border-radius:99px;box-shadow:0 2px 14px rgba(10,16,32,.25)}
@@ -2083,9 +2088,12 @@ function buildingScene() {
   const totalDone = Object.keys(cur.done || {}).length;
   const placed = !!cur.start || totalDone > 0;
   const box = h('section', { class: 'bimg', 'aria-label': 'مبنى المستويات' });
-  box.append(h('div', { class: 'bimg-head' },
+  const scroller = h('div', { class: 'bimg-scroll' });
+  const sticky = h('div', { class: 'bimg-sticky' });
+  const head = h('div', { class: 'bimg-head' },
     h('h2', null, 'عمارة خطوة إنجليزي'),
-    h('p', null, '٦ أدوار من A1 لـ C2. كل دور بتخلّصه بينوّر، ودوس على أي دور يطلّعك جواه')));
+    h('p', null, '٦ أدوار من A1 لـ C2. كل دور بتخلّصه بينوّر، ودوس على أي دور يطلّعك جواه'));
+  sticky.append(head);
 
   const tower = h('div', { class: 'bimg-tower' });
   const heroImg = h('img', { class: 'bimg-hero', alt: 'عمارة خطوة إنجليزي وقت الغروب', draggable: 'false' });
@@ -2160,7 +2168,43 @@ function buildingScene() {
   });
 
   tower.append(panel, toast);
-  box.append(tower);
+  sticky.append(tower);
+  scroller.append(sticky);
+  box.append(scroller);
+
+  /* scroll-driven floors: scroll separates the floors, sweeps the lights bottom-up,
+     then dives toward your current level (like the reference) */
+  const bandEls = [...tower.querySelectorAll('.bimg-band')];
+  let zoomLi = CURR.findIndex(L => cur.start === L.id); if (zoomLi < 0) zoomLi = 0;
+  const zb = BLD_BANDS[zoomLi];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) { scroller.classList.add('flat'); sticky.classList.add('flat'); }
+  let bTick = false;
+  function bUpd() {
+    bTick = false;
+    if (!scroller.isConnected) { removeEventListener('scroll', onBScroll); return; }
+    if (reduced) return;
+    const r = scroller.getBoundingClientRect();
+    const total = r.height - innerHeight;
+    const p = total > 40 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    const p1 = Math.min(1, p / .55);                       /* separation phase */
+    const ease = p1 * p1 * (3 - 2 * p1);
+    head.style.opacity = String(1 - Math.min(1, p * 2.4));
+    bandEls.forEach((bEl, li) => {
+      const ty = (2.5 - li) * ease * 30;
+      const lit = p >= .14 + li * .09;                     /* lights sweep A1 up to C2 */
+      bEl.style.transform = 'translateY(' + ty.toFixed(1) + 'px)' + (bEl.classList.contains('sel') ? ' scale(1.08)' : '');
+      bEl.style.filter = lit ? '' : 'brightness(.35) saturate(.5)';
+      bEl.style.zIndex = bEl.classList.contains('sel') ? 6 : (lit ? 3 : 2);
+    });
+    const pz = Math.min(1, Math.max(0, (p - .84) / .16));  /* dive phase */
+    tower.style.transformOrigin = '50% ' + (zb.t + zb.h / 2).toFixed(1) + '%';
+    tower.style.transform = pz ? 'scale(' + (1 + pz * .38).toFixed(3) + ')' : '';
+    bandEls.forEach((bEl, li) => { if (li !== zoomLi) bEl.style.opacity = String(1 - pz * .55); });
+  }
+  function onBScroll() { if (!bTick) { bTick = true; requestAnimationFrame(bUpd); } }
+  addEventListener('scroll', onBScroll, { passive: true });
+  setTimeout(bUpd, 60);
 
   const test = h('button', {
     type: 'button', class: 'bimg-test' + (placed ? '' : ' beacon'),
