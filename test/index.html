@@ -82,7 +82,7 @@ html[data-theme=espresso]{
   --warn-soft:color-mix(in srgb,var(--warn) 13%,transparent);
   --muted:var(--mut);
   --r-lg:24px; --r-md:18px; --r-sm:13px;
-  --grad:linear-gradient(120deg,var(--accent),var(--acc2) 55%,var(--acc3));
+  --grad:var(--acc2);
   --shadow-glow:0 18px 50px -18px color-mix(in srgb,var(--acc2) 55%,transparent);
   --ease:cubic-bezier(.22,.9,.26,1);
 }
@@ -136,15 +136,15 @@ img{max-width:100%}
   background:color-mix(in srgb,var(--bg) 55%,transparent);
   
   border:1px solid var(--brd);
-  box-shadow:0 24px 60px -30px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.07);
+  box-shadow:0 12px 30px -22px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.07);
   padding:12px 16px;display:flex;flex-direction:column;gap:12px;
 }
 .top{display:flex;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;gap:11px;flex:1 1 0;min-width:0;overflow:hidden}
 .mark{
   flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
-  background:var(--grad);color:#fff;
-  box-shadow:0 8px 26px -8px var(--acc2),inset 0 1px 0 rgba(255,255,255,.4);
+  background:var(--grad);color:var(--accent-ink);
+  box-shadow:0 4px 14px -8px var(--acc2),inset 0 1px 0 rgba(255,255,255,.4);
 }
 .mark svg{width:23px;height:23px}
 .brand b{display:block;font:800 19px var(--display);letter-spacing:.2px;white-space:nowrap;
@@ -175,7 +175,7 @@ main{padding-top:26px;display:flex;flex-direction:column;gap:26px;min-height:60v
     background:color-mix(in srgb,var(--bg) 88%,transparent);
     -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
     overflow-x:auto;scrollbar-width:none;
-    box-shadow:0 18px 50px -14px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.08)}
+    box-shadow:0 10px 28px -18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
   .tabs::-webkit-scrollbar{display:none}
   .tabs button{padding:10px 9px;font-size:11px;white-space:nowrap;flex:1 0 auto}
   .wrap{padding-bottom:175px}
@@ -186,7 +186,7 @@ main{padding-top:26px;display:flex;flex-direction:column;gap:26px;min-height:60v
   background:var(--glass);
   -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
   border:1px solid var(--brd);border-radius:var(--r-md);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 22px 55px -30px rgba(0,0,0,.65);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 26px -18px rgba(0,0,0,.5);
 }
 .card,.gl{padding:22px}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
@@ -205,8 +205,8 @@ main{padding-top:26px;display:flex;flex-direction:column;gap:26px;min-height:60v
 .btn,.gbtn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   border:1px solid transparent;border-radius:99px;padding:13px 26px;
-  font:700 15px var(--display);color:#fff;background:var(--grad);
-  box-shadow:0 12px 34px -10px color-mix(in srgb,var(--acc2) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.35);
+  font:700 15px var(--display);color:var(--accent-ink);background:var(--grad);
+  box-shadow:0 6px 18px -12px color-mix(in srgb,var(--acc2) 60%,transparent),inset 0 1px 0 rgba(255,255,255,.35);
   transition:transform .25s var(--ease),box-shadow .25s,filter .2s;
 }
 .btn:hover,.gbtn:hover{transform:translateY(-2px);filter:brightness(1.08)}
@@ -321,6 +321,7 @@ select{appearance:none}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
   transition:transform .3s var(--ease),border-color .3s}
 .stat-tile:hover{transform:translateY(-4px);border-color:var(--brd2)}
+.stat-icon:empty,.action-icon:empty{display:none}
 .stat-icon{font-size:22px}
 .stat-tile b{display:block;font:800 clamp(26px,6vw,36px)/1.25 var(--display);font-variant-numeric:tabular-nums;
   background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -704,7 +705,7 @@ button.go{cursor:pointer;border:0;font:inherit}
 .b3-panel .p-x{border:0;background:none;color:#9aa7c4;font-size:18px;cursor:pointer}
 .b3-panel .p-meta{font-size:12px;color:#BCAF96;margin:4px 0 10px}
 .b3-panel .p-go{width:100%;border:0;border-radius:12px;padding:11px;font:700 15px var(--display);cursor:pointer;
-  background:linear-gradient(120deg,#9CC2FF,#EDBB74);color:#0A1020}
+  background:#EDBB74;color:#0A1020}
 .b3-toast{position:absolute;top:64px;inset-inline:18px;z-index:5;text-align:center;font-size:12.5px;font-weight:600;color:#0A1020;
   background:#EDBB74;border-radius:10px;padding:8px 10px;opacity:0;pointer-events:none;transition:opacity .3s}
 .b3-toast.show{opacity:1}
@@ -1989,10 +1990,10 @@ function viewHome(root) {
   root.append(welcome);
 
   const stats = h('div', { class: 'home-stats' },
-    h('div', { class: 'stat-tile' }, h('span', { class: 'stat-icon' }, '📘'), h('b', null, done + '/' + total), h('small', null, 'وحدة مكتملة')),
-    h('div', { class: 'stat-tile' }, h('span', { class: 'stat-icon' }, '🧠'), h('b', null, info.learned), h('small', null, 'كلمة اتثبتت')),
-    h('div', { class: 'stat-tile' }, h('span', { class: 'stat-icon' }, '📝'), h('b', null, exams.length), h('small', null, 'امتحان محفوظ')),
-    h('div', { class: 'stat-tile' }, h('span', { class: 'stat-icon' }, '🔥'), h('b', null, pr.streak || 0), h('small', null, 'يوم استمرار')));
+    h('div', { class: 'stat-tile' }, h('span', { class: 'stat-icon' }, ''), h('b', null, done + '/' + total), h('small', null, 'وحدة مكتملة')),
+    h('div', { class: 'stat-tile' }, h('span', { class: 'stat-icon' }, ''), h('b', null, info.learned), h('small', null, 'كلمة اتثبتت')),
+    h('div', { class: 'stat-tile' }, h('span', { class: 'stat-icon' }, ''), h('b', null, exams.length), h('small', null, 'امتحان محفوظ')),
+    h('div', { class: 'stat-tile' }, h('span', { class: 'stat-icon' }, ''), h('b', null, pr.streak || 0), h('small', null, 'يوم استمرار')));
   root.append(stats);
 
   const sectionHead = (title, sub, action, target) => h('div', { class: 'home-section-head' }, h('div', null, h('h2', null, title), h('p', null, sub)), h('button', { type: 'button', class: 'text-action', onclick: () => go(target) }, action + ' ←'));
@@ -2000,8 +2001,8 @@ function viewHome(root) {
   const actions = h('div', { class: 'action-grid' },
     h('button', { type: 'button', class: 'action-card action-video', onclick: () => go('playlists') }, h('span', { class: 'action-icon' }, '▶'), h('b', null, 'الفيديوهات والكورسات'), h('small', null, lists.length ? lists.length + ' كورس متاح عندك' : 'افتح قوائم الشرح والدروس'), h('span', { class: 'action-arrow' }, '←')),
     h('button', { type: 'button', class: 'action-card action-books', onclick: () => go('path') }, h('span', { class: 'action-icon' }, '▤'), h('b', null, 'الكتب والمراجع'), h('small', null, 'مستويات من A1 إلى C2 ووحدات'), h('span', { class: 'action-arrow' }, '←')),
-    h('button', { type: 'button', class: 'action-card action-exam', onclick: () => go('exam') }, h('span', { class: 'action-icon' }, '✓'), h('b', null, 'الاختبارات'), h('small', null, 'اختبر نفسك أو حوّل ملف لامتحان'), h('span', { class: 'action-arrow' }, '←')),
-    h('button', { type: 'button', class: 'action-card action-practice', onclick: () => go('practice') }, h('span', { class: 'action-icon' }, '✦'), h('b', null, 'التدريب العملي'), h('small', null, 'كتابة ومحادثة ومراجعة كلمات'), h('span', { class: 'action-arrow' }, '←')));
+    h('button', { type: 'button', class: 'action-card action-exam', onclick: () => go('exam') }, h('span', { class: 'action-icon' }, ''), h('b', null, 'الاختبارات'), h('small', null, 'اختبر نفسك أو حوّل ملف لامتحان'), h('span', { class: 'action-arrow' }, '←')),
+    h('button', { type: 'button', class: 'action-card action-practice', onclick: () => go('practice') }, h('span', { class: 'action-icon' }, ''), h('b', null, 'التدريب العملي'), h('small', null, 'كتابة ومحادثة ومراجعة كلمات'), h('span', { class: 'action-arrow' }, '←')));
   root.append(actions);
 
   root.append(sectionHead('خطوتك الجاية', 'متابعة سريعة من غير ما تدور', nx ? 'افتح الوحدة' : 'شوف الكورسات', nx ? 'path' : 'playlists'));
@@ -2015,10 +2016,10 @@ function viewHome(root) {
   } else {
     root.append(h('div', { class: 'continue-card' }, h('h3', null, 'ابدأ أول وحدة في رحلتك'), h('p', null, 'اختار المستوى المناسب وابدأ تتعلم خطوة بخطوة.'), h('button', { type: 'button', class: 'btn', onclick: () => go('path') }, 'استكشف المستويات')));
   }
-  if (plan) root.append(h('div', { class: 'plan-strip' }, h('span', null, '🎯 عندك خطة مذاكرة محفوظة'), h('button', { type: 'button', class: 'text-action', onclick: () => go('me') }, 'راجع خطتك ←')));
+  if (plan) root.append(h('div', { class: 'plan-strip' }, h('span', null, 'عندك خطة مذاكرة محفوظة'), h('button', { type: 'button', class: 'text-action', onclick: () => go('me') }, 'راجع خطتك ←')));
   root.append(h('div', { class: 'home-bottom-links' },
-    h('button', { type: 'button', onclick: () => go('saved') }, '📂 الامتحانات المحفوظة · ' + exams.length),
-    h('button', { type: 'button', onclick: () => { S.practice = S.practice || {tab:'skills'}; S.practice.tab = 'review'; go('practice'); } }, '🧠 مراجعة الكلمات · ' + info.due + ' مستحقة')));
+    h('button', { type: 'button', onclick: () => go('saved') }, 'الامتحانات المحفوظة · ' + exams.length),
+    h('button', { type: 'button', onclick: () => { S.practice = S.practice || {tab:'skills'}; S.practice.tab = 'review'; go('practice'); } }, 'مراجعة الكلمات · ' + info.due + ' مستحقة')));
 }
 
 
@@ -2028,7 +2029,7 @@ function bldSceneDOM() {
   const placed = !!cur.start || totalDone > 0;
   const scene = h('section', { class: 'bld-scene', 'aria-label': 'مبنى المستويات' });
   scene.append(h('div', { class: 'bld-moon', 'aria-hidden': 'true' }));
-  scene.append(h('div', { class: 'bld-title' }, h('h2', null, 'عمارة خطوة إنجليزي'), h('p', null, '٦ أدوار من A1 لـ C2 — كل وحدة بتخلصها بتنوّر شباك')));
+  scene.append(h('div', { class: 'bld-title' }, h('h2', null, 'عمارة خطوة إنجليزي'), h('p', null, '٦ أدوار من A1 لـ C2. كل وحدة بتخلصها بتنوّر شباك')));
   const wrap = h('div', { class: 'bld-wrap' });
   const toast = h('div', { class: 'bld-toast', role: 'status' }, 'ادخل مبنى TEST الأول عشان يتحدد مستواك، وبعدها الأدوار هتتفتحلك');
   CURR.slice().reverse().forEach((L, ri) => {
@@ -2048,7 +2049,7 @@ function bldSceneDOM() {
       h('span', { class: 'f-top' },
         h('span', { class: 'f-code' }, L.code),
         h('span', { class: 'f-name' }, L.name),
-        h('span', { class: 'f-state' }, st === 'lit' ? 'مكتمل ✦' : (isStart ? 'مستواك الحالي' : (d > 0 ? d + '/' + n : 'طافي')))),
+        h('span', { class: 'f-state' }, st === 'lit' ? 'مكتمل' : (isStart ? 'مستواك الحالي' : (d > 0 ? d + '/' + n : 'طافي')))),
       wins);
     wrap.append(f);
   });
@@ -2058,7 +2059,7 @@ function bldSceneDOM() {
     h('span', { class: 't-sign' }, 'TEST'),
     h('span', { class: 't-wins' }, h('i'), h('i'), h('i')),
     h('span', { class: 't-door' }),
-    h('span', { class: 't-lbl' }, placed ? 'اختبار تحديد المستوى — غيّر مستواك في أي وقت' : 'ادخل هنا الأول: ١٢٠ سؤال يحددوا مستواك'));
+    h('span', { class: 't-lbl' }, placed ? 'اختبار تحديد المستوى: غيّر مستواك في أي وقت' : 'ادخل هنا الأول: ١٢٠ سؤال يحددوا مستواك'));
   scene.append(test, toast);
   return scene;
 }
@@ -2084,7 +2085,7 @@ function buildingScene() {
   const box = h('section', { class: 'bimg', 'aria-label': 'مبنى المستويات' });
   box.append(h('div', { class: 'bimg-head' },
     h('h2', null, 'عمارة خطوة إنجليزي'),
-    h('p', null, '٦ أدوار من A1 لـ C2 — كل دور بتخلّصه بينوّر، ودوس على أي دور يطلّعك جواه')));
+    h('p', null, '٦ أدوار من A1 لـ C2. كل دور بتخلّصه بينوّر، ودوس على أي دور يطلّعك جواه')));
 
   const tower = h('div', { class: 'bimg-tower' });
   const heroImg = h('img', { class: 'bimg-hero', alt: 'عمارة خطوة إنجليزي وقت الغروب', draggable: 'false' });
@@ -2115,7 +2116,7 @@ function buildingScene() {
   }
   function openPanel(F, band) {
     panel.innerHTML = '';
-    const stTxt = F.st === 'lit' ? 'مكتمل ✦' : (F.st === 'cur' ? 'مستواك الحالي' : (F.st === 'wip' ? F.d + ' من ' + F.n + ' وحدات' : 'لسه طافي'));
+    const stTxt = F.st === 'lit' ? 'مكتمل' : (F.st === 'cur' ? 'مستواك الحالي' : (F.st === 'wip' ? F.d + ' من ' + F.n + ' وحدات' : 'لسه طافي'));
     panel.append(
       h('div', { class: 'p-top' }, h('span', { class: 'p-code' }, F.code), h('span', { class: 'p-name' }, 'مستوى ' + F.name),
         h('button', { type: 'button', class: 'p-x', onclick: closePanel }, '×')),
@@ -2139,7 +2140,7 @@ function buildingScene() {
     const band = h('button', {
       type: 'button', class: 'bimg-band st-' + st,
       style: '--t:' + bnd.t + ';--h:' + bnd.h,
-      'aria-label': 'مستوى ' + L.code + ' — ' + L.name,
+      'aria-label': 'مستوى ' + L.code + ' ' + L.name,
       onclick: () => {
         if (!placed) {
           toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2600);
@@ -2167,7 +2168,7 @@ function buildingScene() {
   },
     h('img', { class: 'bimg-test-img', src: BLD_ASSETS + 'test_bld.jpg', alt: 'مبنى اختبار تحديد المستوى', draggable: 'false' }),
     h('span', { class: 'tst-sign', 'aria-hidden': 'true' }, 'TEST'),
-    h('span', { class: 'tst-lbl' }, placed ? 'اختبار تحديد المستوى — غيّر مستواك في أي وقت' : 'ادخل هنا الأول: ١٢٠ سؤال يحددوا مستواك'));
+    h('span', { class: 'tst-lbl' }, placed ? 'اختبار تحديد المستوى: غيّر مستواك في أي وقت' : 'ادخل هنا الأول: ١٢٠ سؤال يحددوا مستواك'));
   box.append(test);
   return box;
 }
@@ -3130,8 +3131,8 @@ const isAdm=()=>X.p&&['admin','owner'].includes(X.p.role);
 function buildUI(){const top=document.querySelector('.top');const b=document.createElement('button');b.className='burger';b.setAttribute('aria-label','القائمة');b.innerHTML='<i></i><i></i><i></i>';b.onclick=()=>drw(1);top.prepend(b);
 $('#shade').onclick=()=>drw(0);addEventListener('hashchange',route);nav()}
 function drw(o){$('#drw').classList.toggle('on',!!o);$('#shade').classList.toggle('on',!!o)}
-function nav(){const h=location.hash||'#home',it=[['#home','🏠 الرئيسية'],['#playlists','🎬 الفيديوهات والكورسات'],['#path','📚 المكتبة والمستويات'],['#exam','📝 الاختبارات'],['#practice','⌨️ التدريب'],['#me','📈 تقدمي'],['#leaderboard','🏆 المتصدرون'],'—',['#courses','🌍 كورسات حسب بلدك'],['#refs','🪜 مراجع كل مستوى'],['#assistant','💧 المساعد الشخصي المتنقل'],['#plans','💎 الباقات والاشتراكات'],['#account','👤 حسابي']];if(isAdm())it.push(['#admin','🛠 لوحة الأدمن']);
-$('#drw').innerHTML='<div class="who"><b>'+e(X.p&&X.p.display_name)+'</b><span class="mut">'+e(X.p&&X.p.email)+' · '+e(X.p&&X.p.plan=='none'?'مجاني':X.p&&X.p.plan)+'</span></div>'+it.map(i=>i=='—'?'<div class="hd">المنصة</div>':'<a data-h="'+i[0]+'" class="'+(h==i[0]?'on':'')+'">'+i[1]+'</a>').join('')+'<a data-h="out">🚪 تسجيل الخروج</a><div class="thm">'+['aurora','sunset','mint','pearl','espresso'].map(t=>'<button data-t="'+t+'" class="'+(document.documentElement.dataset.theme==t?'on':'')+'" aria-label="'+t+'"></button>').join('')+'</div>';
+function nav(){const h=location.hash||'#home',it=[['#home','الرئيسية'],['#playlists','الفيديوهات والكورسات'],['#path','المكتبة والمستويات'],['#exam','الاختبارات'],['#practice','التدريب'],['#me','تقدمي'],['#leaderboard','المتصدرون'],'—',['#courses','كورسات حسب بلدك'],['#refs','مراجع كل مستوى'],['#assistant','المساعد الشخصي المتنقل'],['#plans','الباقات والاشتراكات'],['#account','حسابي']];if(isAdm())it.push(['#admin','لوحة الأدمن']);
+$('#drw').innerHTML='<div class="who"><b>'+e(X.p&&X.p.display_name)+'</b><span class="mut">'+e(X.p&&X.p.email)+' · '+e(X.p&&X.p.plan=='none'?'مجاني':X.p&&X.p.plan)+'</span></div>'+it.map(i=>i=='—'?'<div class="hd">المنصة</div>':'<a data-h="'+i[0]+'" class="'+(h==i[0]?'on':'')+'">'+i[1]+'</a>').join('')+'<a data-h="out">تسجيل الخروج</a><div class="thm">'+['aurora','sunset','mint','pearl','espresso'].map(t=>'<button data-t="'+t+'" class="'+(document.documentElement.dataset.theme==t?'on':'')+'" aria-label="'+t+'"></button>').join('')+'</div>';
 $('#drw').querySelectorAll('a').forEach(a=>a.onclick=async()=>{drw(0);if(a.dataset.h=='out'){await sb.auth.signOut();location.reload();return}location.hash=a.dataset.h});
 $('#drw').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.t;try{localStorage.setItem('kh_theme',b.dataset.t)}catch(_){}ca=col();nav()})}
 const PG={};
@@ -3145,16 +3146,16 @@ const b=$('#ot');if(b)b.onclick=async()=>{const r=await orbToggle();$('#om').tex
 PG.account=x=>{const p=X.p;x.innerHTML=hd('حسابي')+'<div class="gl"><p class="mut">'+e(p.email)+' · الدور: '+e(p.role)+'</p><label class="mut">الاسم</label><input class="gin" id="dn" maxlength="40" value="'+e(p.display_name)+'"><label class="mut">دولتك (بنعرضلك كورسات مناسبة)</label><select class="gin" id="co"><option value="">اختار</option>'+Object.entries(CO).map(([k,n])=>'<option value="'+k+'"'+(p.country==k?' selected':'')+'>'+n+'</option>').join('')+'</select><button class="gbtn p" id="sv">حفظ</button><p class="msg" id="sm"></p></div>';
 $('#sv').onclick=async()=>{const{error}=await sb.from('profiles').update({display_name:($('#dn').value.trim()||p.display_name).slice(0,40),country:$('#co').value||null}).eq('id',p.id);if(error){$('#sm').className='msg err2';$('#sm').textContent='ما اتحفظش: '+error.message;return}const{data}=await sb.from('profiles').select('*').eq('id',p.id).maybeSingle();X.p=data||p;$('#sm').className='msg ok2';$('#sm').textContent='اتحفظ';nav()}};
 window.SEED_COURSES=[
-{t:'Z American English — المستوى الأول',d:'أشهر كورس تأسيس إنجليزي بالعربي من الصفر، شرح مبسط خطوة بخطوة.',u:'https://www.youtube.com/playlist?list=PLqeZegzeY74F-mHBduka8eUq_xdQk8p5-',level:'A1',country:'AR'},
-{t:'تعلم الإنجليزية كما يتعلمها الغرب — المستوى الثاني',d:'كورس Z American English للمستوى الثاني: جمل ومواقف حقيقية.',u:'https://www.youtube.com/playlist?list=PLp22-4PivYmIgc6vCBbX4aLOiQ6oCoyvN',level:'A2',country:'AR'},
+{t:'Z American English: المستوى الأول',d:'أشهر كورس تأسيس إنجليزي بالعربي من الصفر، شرح مبسط خطوة بخطوة.',u:'https://www.youtube.com/playlist?list=PLqeZegzeY74F-mHBduka8eUq_xdQk8p5-',level:'A1',country:'AR'},
+{t:'تعلم الإنجليزية كما يتعلمها الغرب: المستوى الثاني',d:'كورس Z American English للمستوى الثاني: جمل ومواقف حقيقية.',u:'https://www.youtube.com/playlist?list=PLp22-4PivYmIgc6vCBbX4aLOiQ6oCoyvN',level:'A2',country:'AR'},
 {t:'قواعد اللغة الإنجليزية وشرح الأزمنة',d:'كل قواعد الإنجليزي والأزمنة مشروحة بالعربي بأمثلة.',u:'https://www.youtube.com/playlist?list=PLp22-4PivYmLebd3vD0_WfIteVUlSA44G',level:'B1',country:'AR'},
-{t:'Z American English — الاستماع',d:'كورس استماع متكامل يقوّي فهمك للإنجليزي المتكلم.',u:'https://www.youtube.com/playlist?list=PLqeZegzeY74FPm7QLpHsq8M54eLkS3Vhm',level:'B2',country:'AR'},
+{t:'Z American English: الاستماع',d:'كورس استماع متكامل يقوّي فهمك للإنجليزي المتكلم.',u:'https://www.youtube.com/playlist?list=PLqeZegzeY74FPm7QLpHsq8M54eLkS3Vhm',level:'B2',country:'AR'},
 {t:'الصوتيات البريطانية والأمريكية وتحسين النطق',d:'اتعلم النطق الصح للأصوات الإنجليزية وطبّق على أمثلة.',u:'https://www.youtube.com/playlist?list=PLp22-4PivYmIlFAg2fuo--xVxScz9_6h2',level:'C1',country:'AR'},
 {t:'Speak English With Vanessa',d:'دروس إنجليزي بسيطة وواضحة للمبتدئين، شرح إنجليزي سهل.',u:'https://www.youtube.com/playlist?list=PLqvrNPqXpo1mqRuDYybDa22fO4RXEPeeG',level:'A1',country:''},
 {t:'English with Lucy',d:'دروس إنجليزي بريطاني واضح: مفردات وقواعد ونطق.',u:'https://www.youtube.com/playlist?list=PLNTSEdt1Moa5xZbO_lxs0Vpb82DDsinev',level:'A2',country:''},
-{t:'Learn English with TV Series: Friends',description:'',d:'اتعلم إنجليزي من مسلسل فريندز — تعبيرات حقيقية من الحياة اليومية.',u:'https://www.youtube.com/playlist?list=PLgTVHMnvt8OHKM90IfqLsYSr5CX1Y8Ceu',level:'B1',country:''},
-{t:'6 Minute English — BBC Learning English',d:'حلقات بي بي سي الشهيرة: دقايق قليلة من الإنجليزي بموضوعات متنوعة.',u:'https://www.youtube.com/playlist?list=PL_xqs-tCfzNofM8Q1BXxgITPBp77IGa71',level:'B2',country:''},
-{t:'English Conversation Training — mmmEnglish',d:'تدريب محادثة متقدم: ردود جاهزة وطلاقة في الكلام.',u:'https://www.youtube.com/playlist?list=PLD_5T89Ssbn34NTe8n1JBmR8jbC15RfSA',level:'C1',country:''},
+{t:'Learn English with TV Series: Friends',description:'',d:'اتعلم إنجليزي من مسلسل فريندز: تعبيرات حقيقية من الحياة اليومية.',u:'https://www.youtube.com/playlist?list=PLgTVHMnvt8OHKM90IfqLsYSr5CX1Y8Ceu',level:'B1',country:''},
+{t:'6 Minute English: BBC Learning English',d:'حلقات بي بي سي الشهيرة: دقايق قليلة من الإنجليزي بموضوعات متنوعة.',u:'https://www.youtube.com/playlist?list=PL_xqs-tCfzNofM8Q1BXxgITPBp77IGa71',level:'B2',country:''},
+{t:'English Conversation Training: mmmEnglish',d:'تدريب محادثة متقدم: ردود جاهزة وطلاقة في الكلام.',u:'https://www.youtube.com/playlist?list=PLD_5T89Ssbn34NTe8n1JBmR8jbC15RfSA',level:'C1',country:''},
 {t:'Master the Sounds of American English',d:'إتقان أصوات الإنجليزي الأمريكي وتحسين اللكنة.',u:'https://www.youtube.com/playlist?list=PLB043E64B8BE05FB7',level:'C2',country:''}
 ].map(r=>({title:r.t,description:r.d,url:r.u,kind:'youtube_playlist',level:r.level,country:r.country,published:true,seed:true}));
 window.openYt=function(u,t){const us=String(u||''),m=us.match(/[?&]list=([\w-]+)/),v=us.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);let src='';if(m&&m[1]&&!v)src='https://www.youtube-nocookie.com/embed/videoseries?list='+m[1];else if(v)src='https://www.youtube-nocookie.com/embed/'+v[1]+(m?'?list='+m[1]:'');if(!src)return false;const old=document.getElementById('ytov');if(old)old.remove();const o=document.createElement('div');o.id='ytov';o.innerHTML='<div class="ybox"><div class="ytop"><b dir="auto"></b><button type="button" class="gbtn sm" id="ytx">✕</button></div><iframe allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe><a class="lnk" target="_blank" rel="noopener noreferrer">افتحها على يوتيوب لو مش بتشتغل هنا</a></div>';o.querySelector('b').textContent=t||'مشاهدة';o.querySelector('iframe').src=src;o.querySelector('a').href=us;o.querySelector('#ytx').onclick=()=>o.remove();o.onclick=ev=>{if(ev.target===o)o.remove()};document.body.appendChild(o);return true};
@@ -3179,9 +3180,9 @@ const r=await fetch(U+'/rest/v1/rpc/leaderboard',{method:'POST',headers:{'apikey
 if(r.ok){data=await r.json()}else{error={message:'HTTP '+r.status}}}catch(e2){error=e2}
 if(error){try{if(String(error.message).indexOf('404')>=0){const a=[].slice.call(document.querySelectorAll('#drw a')).filter(function(x){return x.textContent.indexOf('المتصدرون')>=0})[0];if(a)a.style.display='none'}}catch(_){}x.innerHTML=hd('المتصدرون')+'<div class="gl err2">ميزة المتصدرين مش متفعّلة على السيرفر ده لسه. ('+e(error.message)+')</div>';return}
 try{const a=[].slice.call(document.querySelectorAll('#drw a')).filter(function(x){return x.textContent.indexOf('المتصدرون')>=0})[0];if(a)a.style.display=''}catch(_){}
-const rows=data||[],me=X.u&&X.u.id,mine=rows.find(r=>r.id===me),medal=i=>i==0?'🥇':i==1?'🥈':i==2?'🥉':'#'+(i+1),con=k=>k&&CO[k]?CO[k]:'';
+const rows=data||[],me=X.u&&X.u.id,mine=rows.find(r=>r.id===me),medal=i=>'#'+(i+1),con=k=>k&&CO[k]?CO[k]:'';
 x.innerHTML=hd('المتصدرون')
-+'<div class="gl" style="margin-bottom:12px"><h3>🏆 نقاطك: '+((window.__khotwaXpGet&&window.__khotwaXpGet())||0)+'</h3><p class="mut">'+(mine?'ترتيبك رقم '+mine.rank+' بين '+rows.length+' متعلم.':'كمّل تدريب واختبارات عشان تدخل الترتيب.')+' النقاط بتتجمع من الاختبارات والتدريب والمراجعة، وتتحفظ في حسابك.</p></div>'
++'<div class="gl" style="margin-bottom:12px"><h3>نقاطك: '+((window.__khotwaXpGet&&window.__khotwaXpGet())||0)+'</h3><p class="mut">'+(mine?'ترتيبك رقم '+mine.rank+' بين '+rows.length+' متعلم.':'كمّل تدريب واختبارات عشان تدخل الترتيب.')+' النقاط بتتجمع من الاختبارات والتدريب والمراجعة، وتتحفظ في حسابك.</p></div>'
 +'<div class="gl">'+(rows.length?rows.map((r,i)=>'<div class="urow">'+'<div><b style="min-width:46px;display:inline-block">'+medal(i)+'</b>'+(r.id===me?'<b>':'')+e(r.display_name||'متعلم')+(r.id===me?'</b> <span class="tg2">أنت</span>':'')+(con(r.country)?' <span class="mut">· '+e(con(r.country))+'</span>':'')+'</div><div class="r"><b>'+r.xp+'</b> <span class="mut">نقطة</span></div></div>').join(''):'<p class="mut">لسه مفيش نقاط متسجلة. كن أول واحد يدخل الترتيب!</p>')+'</div>'};
 PG.admin=async x=>{if(!isAdm()){location.hash='#home';return}x.innerHTML=hd('لوحة الأدمن')+'<div class="gl">جاري التحميل…</div>';
 const[{data:us},{data:cs}]=await Promise.all([sb.from('profiles').select('*').order('created_at'),sb.from('courses').select('*').order('created_at',{ascending:false})]),own=X.p.role=='owner';let msg='';
@@ -3200,7 +3201,7 @@ const orbOn=()=>O.on;
 function orbInit(){if(!X.p||X.p.plan=='none')return;const w=document.createElement('div');w.id='orbw';w.className='idle';w.innerHTML='<div id="otip"></div><div id="orb"><i class="l"></i><i class="r"></i></div>';document.body.append(w);O.w=w;O.x=O.tx=innerWidth-70;O.y=O.ty=innerHeight-120;
 addEventListener('pointermove',v=>{if(O.on){O.tx=v.clientX+34;O.ty=v.clientY+34}O.px=v.clientX;O.py=v.clientY},{passive:true});
 $('#orb').onclick=async()=>{const r=await orbToggle();if(r)say(r)};
-new MutationObserver(ms=>{if(!O.on)return;for(const m of ms){const n=m.target;if(n.classList&&n.classList.contains('opt')){if(n.classList.contains('right'))react('happy','برافو! 🎉');else if(n.classList.contains('wrong'))react('sad','معلش، جرّب تاني')}}}).observe($('#main'),{subtree:true,attributes:true,attributeFilter:['class']});
+new MutationObserver(ms=>{if(!O.on)return;for(const m of ms){const n=m.target;if(n.classList&&n.classList.contains('opt')){if(n.classList.contains('right'))react('happy','برافو!');else if(n.classList.contains('wrong'))react('sad','معلش، جرّب تاني')}}}).observe($('#main'),{subtree:true,attributes:true,attributeFilter:['class']});
 const loop=()=>{O.raf=requestAnimationFrame(loop);O.x+=(O.tx-O.x)*.12;O.y+=(O.ty-O.y)*.12;const mxp=Math.max(4,Math.min(innerWidth-62,O.x)),myp=Math.max(4,Math.min(innerHeight-62,O.y));w.style.transform='translate('+mxp+'px,'+myp+'px)';
 const dx=(O.px||0)-(mxp+29),dy=(O.py||0)-(myp+29),d=Math.hypot(dx,dy)||1,k=Math.min(3,d/30);w.querySelectorAll('i').forEach(i=>i.style.transform='translate('+(dx/d*k).toFixed(1)+'px,'+(dy/d*k).toFixed(1)+'px)')};loop();
 if(LS.g('x_orb',false)&&X.p.plan=='max')orbToggle(true)}
@@ -3210,7 +3211,7 @@ async function spend(){const pl=PLANS.find(q=>q.k==X.p.plan);if(!pl||!pl.m)retur
 async function orbToggle(silent){const w=O.w;if(!w)return'المساعد متاح مع Plus وPro وMax.';
 if(O.on){O.on=false;clearInterval(O.t);w.classList.add('idle');O.tx=innerWidth-70;O.ty=innerHeight-120;LS.s('x_orb',false);return''}
 const er=await spend();if(er){LS.s('x_orb',false);return er}
-O.on=true;w.classList.remove('idle');LS.s('x_orb',true);say(silent?'أنا معاك 👋':'أنا معاك. هراقب خطواتك 👀');
+O.on=true;w.classList.remove('idle');LS.s('x_orb',true);say(silent?'أنا معاك':'أنا معاك. هراقب خطواتك');
 if(X.p.plan!='max')O.t=setInterval(async()=>{const r=await spend();if(r){orbToggle();say(r,4000)}},60000);return''}
 })();
 </script>
