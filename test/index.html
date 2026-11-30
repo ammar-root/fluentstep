@@ -170,7 +170,7 @@ main{padding-top:26px;display:flex;flex-direction:column;gap:26px;min-height:60v
 .tabs button.on{background:var(--grad);color:#fff;font-weight:700;
   box-shadow:0 6px 22px -6px var(--acc2)}
 @media(max-width:720px){
-  .bar{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--bg) 78%,transparent)}
+  .bar{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);background:color-mix(in srgb,var(--bg) 88%,transparent)}
   .tabs{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));inset-inline:14px;z-index:45;
     background:color-mix(in srgb,var(--bg) 88%,transparent);
     -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
@@ -326,7 +326,9 @@ select{appearance:none}
 .stat-tile b{display:block;font:800 clamp(26px,6vw,36px)/1.25 var(--display);font-variant-numeric:tabular-nums;
   background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .stat-tile small{color:var(--mut);font-size:12.5px}
-.home-section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-top:8px}
+.home-section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-top:8px;flex-wrap:wrap}
+.home-section-head>div{min-width:0}
+.home-section-head .text-action{flex:none;white-space:nowrap}
 .home-section-head h2{font-size:clamp(23px,5.4vw,36px);font-weight:800}
 .home-section-head p{color:var(--mut);font-size:14px;margin-top:4px}
 .action-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
@@ -788,8 +790,8 @@ button.go{cursor:pointer;border:0;font:inherit}
 .bimg-tower.has-sel .bimg-band:not(.sel) .bimg-slice{filter:brightness(.28) saturate(.4)}
 .bimg-band.wig{animation:bwig .5s ease}
 @keyframes bwig{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.bimg-tag{position:absolute;top:4px;inset-inline-start:6px;z-index:3;font:700 10px var(--display);color:#DCE8FF;
-  background:rgba(10,16,32,.6);padding:1px 8px;border-radius:99px;backdrop-filter:blur(3px);pointer-events:none}
+.bimg-tag{position:absolute;top:4px;inset-inline-start:6px;z-index:3;font:800 11.5px var(--display);color:#FFFFFF;letter-spacing:.6px;
+  background:rgba(8,12,26,.85);padding:2px 10px;border-radius:99px;border:1px solid rgba(220,232,255,.35);backdrop-filter:blur(3px);pointer-events:none}
 .bimg-panel{z-index:8}
 .bimg-zoom{position:fixed;inset:0;z-index:80;pointer-events:none;background:rgba(6,10,20,0);transition:background .6s,opacity .4s}
 .bimg-zoom img{position:fixed;object-fit:cover;border-radius:12px;box-shadow:0 0 0 2px rgba(156,194,255,.6);
