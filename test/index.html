@@ -280,7 +280,12 @@ select{appearance:none}
   background:color-mix(in srgb,var(--accent) 10%,transparent);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .welcome-copy h1{font-size:clamp(38px,9.5vw,78px);font-weight:800;line-height:1.14;letter-spacing:-.5px;
-  text-shadow:0 6px 40px rgba(0,0,0,.5)}
+  filter:drop-shadow(0 6px 40px rgba(0,0,0,.5));
+  background:linear-gradient(110deg,var(--ink) 42%,#FFF6E0 50%,var(--ink) 58%);background-size:280% 100%;background-position:120% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:sheen 7s ease-in-out 1.2s infinite}
+@keyframes sheen{0%,55%{background-position:120% 0}85%,100%{background-position:-60% 0}}
+@media(prefers-reduced-motion:reduce){.welcome-copy h1{animation:none;background:none;color:var(--ink);filter:none;text-shadow:0 6px 40px rgba(0,0,0,.5)}}
 .welcome-copy p{color:color-mix(in srgb,var(--ink) 82%,transparent);font-size:clamp(15px,2.4vw,18.5px);max-width:46ch}
 .welcome-btn{align-self:flex-start;font-size:17px;padding:16px 34px;margin-top:6px}
 .welcome-btn span{font-family:var(--mono)}
@@ -646,7 +651,16 @@ button.go{cursor:pointer;border:0;font:inherit}
 #drw a.on{background:var(--accent-soft);color:var(--accent)}
 #drw .hd{margin:14px 8px 4px}
 .drw-up{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:rgba(237,187,116,.1);border:1px solid rgba(237,187,116,.35);border-radius:16px;padding:10px 14px}
+  background:rgba(237,187,116,.1);border:1px solid rgba(237,187,116,.35);border-radius:16px;padding:10px 14px;
+  position:relative;isolation:isolate}
+@property --eb{syntax:'<angle>';initial-value:0deg;inherits:false}
+.drw-up::before{content:"";position:absolute;inset:-1px;border-radius:17px;padding:1.5px;z-index:-1;pointer-events:none;
+  background:conic-gradient(from var(--eb),transparent 0 72%,rgba(255,217,143,.95) 84%,rgba(255,255,255,.9) 88%,rgba(255,217,143,.95) 92%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:ebspin 3.6s linear infinite}
+@keyframes ebspin{to{--eb:360deg}}
+@media(prefers-reduced-motion:reduce){.drw-up::before{animation:none;opacity:.4}}
 .drw-up b{font-size:13px}
 #drw .drw-up a{color:#EDBB74;font-weight:700;font-size:13px;padding:0}
 .drw-user{display:flex;align-items:center;gap:10px;border-top:1px solid var(--brd);padding:12px 4px 2px;margin-top:2px}
@@ -3417,7 +3431,7 @@ if(X.p.plan!='max')O.t=setInterval(async()=>{const r=await spend();if(r){orbTogg
     killReveals();
     var heroBits = root.querySelectorAll('.welcome-copy > *');
     if (heroBits.length) {
-      gsap.fromTo(heroBits, { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: 1.05, stagger: 0.12, ease: 'power3.out', delay: 0.1, clearProps: 'transform,opacity' });
+      gsap.fromTo(heroBits, { y: 44, opacity: 0, filter: 'blur(10px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 1.05, stagger: 0.12, ease: 'power3.out', delay: 0.1, clearProps: 'transform,opacity,filter' });
       var w = root.querySelector('.welcome');
       if (w) {
         gsap.fromTo(w, { scale: 0.965, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.1, ease: 'power3.out', clearProps: 'transform,opacity' });
